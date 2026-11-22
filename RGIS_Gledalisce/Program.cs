@@ -58,3 +58,5 @@ app.MapGet("/api/deploy-test", () => new
 });
 
 app.Run();
+
+public partial class Program { }
