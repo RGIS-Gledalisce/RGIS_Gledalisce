@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="RGIS_Gledalisce.Tests/RGIS_Gledalisce.Tests.csproj" Id="7ce5f70f-609e-418d-96ff-36114614a9a6" />
   <Project Path="RGIS_Gledalisce/RGIS_Gledalisce.csproj" />
 </Solution>
