@@ -40,6 +40,7 @@ jobs:
           dotnet test ${{ env.TEST_PROJECT }}
           --configuration Release
           --no-build
+          --settings coverage.runsettings          
           --logger "trx;LogFileName=test-results.trx"
           --collect:"Code Coverage;Format=cobertura"
           --results-directory TestResults
