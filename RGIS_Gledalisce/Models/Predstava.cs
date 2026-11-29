@@ -1,7 +1,10 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace RGIS_Gledalisce.Models
 {
     public class Predstava
     {
+        [Key]
         public int Id { get; set; }
 
         public string Ime { get; set; } = "";
@@ -12,9 +15,9 @@ namespace RGIS_Gledalisce.Models
 
         public string Reziser { get; set; } = "";
 
-        public int Dolzina { get; set; } = 0;
+        public int Dolzina { get; set; } = 0; // Minute
 
-        public DateTime Zacetek { get; set; } = new DateTime();
+        public DateTime Zacetek { get; set; } = new DateTime(); // "2026-12-15T19:30:00"
 
         public bool Aktivna { get; set; } = true;
     }

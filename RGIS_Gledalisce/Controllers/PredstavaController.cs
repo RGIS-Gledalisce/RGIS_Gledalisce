@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using RGIS_Gledalisce.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
+using RGIS_Gledalisce.Zahteve;
+using RGIS_Gledalisce.Models;
 
 
 namespace RGIS_Gledalisce.Controllers
@@ -25,6 +27,31 @@ namespace RGIS_Gledalisce.Controllers
             var predstave = await baza.Predstave.ToListAsync();
 
             return Ok(predstave);
+        }
+
+        [HttpPost("")]
+        public async Task<IActionResult> DodajPredstavo(PredstavaZahteva vnos)
+        {
+            Predstava novaPredstava = new Predstava();
+            novaPredstava.Ime = vnos.Ime;
+            novaPredstava.Opis = vnos.Opis;
+            novaPredstava.Zanr = vnos.Zanr;
+            novaPredstava.Reziser = vnos.Reziser;
+            novaPredstava.Dolzina = vnos.Dolzina;
+
+            if (vnos.Zacetek != null)
+            {
+                novaPredstava.Zacetek = vnos.Zacetek.Value;
+            }
+            else
+            {
+                novaPredstava.Zacetek = DateTime.Now;
+            }
+
+            baza.Predstave.Add(novaPredstava);
+            await baza.SaveChangesAsync();
+
+            return Ok(novaPredstava);
         }
     }
 }
