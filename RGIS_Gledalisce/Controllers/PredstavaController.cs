@@ -53,5 +53,21 @@ namespace RGIS_Gledalisce.Controllers
 
             return Ok(novaPredstava);
         }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> OdstraniPredstavo([FromRoute] int id)
+        {
+            var predstava = await baza.Predstave.FindAsync(id);
+
+            if (predstava == null)
+            {
+                return NotFound("Predstava ne obstaja.");
+            }
+
+            baza.Predstave.Remove(predstava);
+            await baza.SaveChangesAsync();
+
+            return Ok("Predstava uspešno odstranjena.");
+        }
     }
 }
