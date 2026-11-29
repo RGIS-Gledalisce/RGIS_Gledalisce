@@ -12,6 +12,8 @@ namespace RGIS_Gledalisce.Data
 
         public DbSet<Uporabnik> Uporabniki { get; set; }
 
+        public DbSet<Predstava> Predstave { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Uporabnik>()
