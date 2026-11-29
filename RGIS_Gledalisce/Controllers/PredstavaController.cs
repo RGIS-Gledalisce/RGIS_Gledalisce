@@ -53,5 +53,47 @@ namespace RGIS_Gledalisce.Controllers
 
             return Ok(novaPredstava);
         }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> OdstraniPredstavo([FromRoute] int id)
+        {
+            var predstava = await baza.Predstave.FindAsync(id);
+
+            if (predstava == null)
+            {
+                return NotFound("Predstava ne obstaja.");
+            }
+
+            baza.Predstave.Remove(predstava);
+            await baza.SaveChangesAsync();
+
+            return Ok("Predstava uspešno odstranjena.");
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UrediPredstavo([FromRoute] int id, [FromBody] PredstavaZahteva vnos)
+        {
+            var predstava = await baza.Predstave.FindAsync(id);
+
+            if (predstava == null)
+            {
+                return NotFound("Predstava ne obstaja.");
+            }
+
+            predstava.Ime = vnos.Ime;
+            predstava.Opis = vnos.Opis;
+            predstava.Zanr = vnos.Zanr;
+            predstava.Reziser = vnos.Reziser;
+            predstava.Dolzina = vnos.Dolzina;
+
+            if (vnos.Zacetek != null)
+            {
+                predstava.Zacetek = vnos.Zacetek.Value;
+            }
+
+            await baza.SaveChangesAsync();
+
+            return Ok(predstava);
+        }
     }
 }
