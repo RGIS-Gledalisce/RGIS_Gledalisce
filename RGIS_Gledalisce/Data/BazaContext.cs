@@ -19,6 +19,10 @@ namespace RGIS_Gledalisce.Data
             modelBuilder.Entity<Uporabnik>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
+
+            modelBuilder.Entity<Uporabnik>()
+                .Property(u => u.Vloga)
+                .HasDefaultValue("Uporabnik");
         }
     }
 }

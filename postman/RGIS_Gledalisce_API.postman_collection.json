@@ -1,0 +1,357 @@
+{
+  "info": {
+    "_postman_id": "62afedcd-854a-4373-8b4f-d6fb57ea0ebe",
+    "name": "RGIS_Gledalisce_API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60661910",
+    "_collection_link": "https://go.postman.co/collection/60661910-62afedcd-854a-4373-8b4f-d6fb57ea0ebe?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "GET - Seznam predstav",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status je 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Odgovor vsebuje seznam predstav\", function () {",
+              "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/predstava",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "predstava"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje predstave brez prijave",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Neprijavljen uporabnik nima dostopa\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/predstava",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "predstava"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Prijava uporabnika",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Prijava je uspesna\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Uporabnik ima pravilno vlogo\", function () {",
+              "    pm.expect(pm.response.json().vloga).to.eql(\"Uporabnik\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"email\": \"test@example.com\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/prijava",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "prijava"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje predstave kot uporabnik",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Navaden uporabnik nima administratorskih pravic\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"ime\": \"Hamlet\",\r\n    \"opis\": \"Testna predstava\",\r\n    \"zanr\": \"Drama\",\r\n    \"reziser\": \"Test\",\r\n    \"dolzina\": 120,\r\n    \"zacetek\": \"2026-12-15T19:00:00\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/predstava",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "predstava"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Prijava administratorja",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Prijava administratorja je uspesna\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Uporabnik ima administratorsko vlogo\", function () {",
+              "    pm.expect(pm.response.json().vloga).to.eql(\"Administrator\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"email\": \"admin@example.com\",\r\n    \"geslo\": \"{{admin_password}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/prijava",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "prijava"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje predstave kot administrator",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator lahko doda predstavo\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Predstava je pravilno ustvarjena\", function () {",
+              "    const predstava = pm.response.json();",
+              "    pm.expect(predstava.id).to.be.a(\"number\");",
+              "    pm.expect(predstava.ime).to.eql(\"Hamlet\");",
+              "    pm.collectionVariables.set(\"predstava_id\", predstava.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"ime\": \"Hamlet\",\r\n    \"opis\": \"Testna predstava\",\r\n    \"zanr\": \"Drama\",\r\n    \"reziser\": \"Test\",\r\n    \"dolzina\": 120,\r\n    \"zacetek\": \"2026-12-15T19:00:00\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/predstava",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "predstava"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Urejanje predstave kot administrator",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator lahko uredi predstavo\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Predstava je pravilno urejena\", function () {",
+              "    const predstava = pm.response.json();",
+              "    pm.expect(predstava.opis).to.eql(\"Urejena testna predstava\");",
+              "    pm.expect(predstava.dolzina).to.eql(150);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"ime\": \"Hamlet\",\r\n    \"opis\": \"Urejena testna predstava\",\r\n    \"zanr\": \"Drama\",\r\n    \"reziser\": \"Test\",\r\n    \"dolzina\": 150,\r\n    \"zacetek\": \"2026-12-15T19:00:00\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/predstava/{{predstava_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "predstava",
+            "{{predstava_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE - Brisanje predstave kot administrator",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator lahko izbrise predstavo\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Predstava je uspesno odstranjena\", function () {",
+              "    pm.expect(pm.response.text()).to.include(\"Predstava uspešno odstranjena.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/predstava/{{predstava_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "predstava",
+            "{{predstava_id}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": ""
+    },
+    {
+      "key": "predstava_id",
+      "value": ""
+    }
+  ]
+}
