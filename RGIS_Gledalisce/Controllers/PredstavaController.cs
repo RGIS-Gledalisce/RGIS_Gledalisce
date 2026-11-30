@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 using RGIS_Gledalisce.Zahteve;
 using RGIS_Gledalisce.Models;
 
-
 namespace RGIS_Gledalisce.Controllers
 {
     [ApiController]
@@ -29,6 +28,7 @@ namespace RGIS_Gledalisce.Controllers
             return Ok(predstave);
         }
 
+        [Authorize(Roles = "Administrator")]
         [HttpPost("")]
         public async Task<IActionResult> DodajPredstavo(PredstavaZahteva vnos)
         {
@@ -54,6 +54,7 @@ namespace RGIS_Gledalisce.Controllers
             return Ok(novaPredstava);
         }
 
+        [Authorize(Roles = "Administrator")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> OdstraniPredstavo([FromRoute] int id)
         {
@@ -70,6 +71,7 @@ namespace RGIS_Gledalisce.Controllers
             return Ok("Predstava uspešno odstranjena.");
         }
 
+        [Authorize(Roles = "Administrator")]
         [HttpPut("{id}")]
         public async Task<IActionResult> UrediPredstavo([FromRoute] int id, [FromBody] PredstavaZahteva vnos)
         {

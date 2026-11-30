@@ -8,7 +8,6 @@ using RGIS_Gledalisce.Data;
 using RGIS_Gledalisce.Models;
 using Microsoft.AspNetCore.Authorization;
 
-
 namespace RGIS_Gledalisce.Controllers
 {
     [ApiController]
@@ -21,7 +20,6 @@ namespace RGIS_Gledalisce.Controllers
         {
             _baza = baza;
         }
-
 
         [HttpPost]
         public async Task<IActionResult> Prijava([FromBody] PrijavaZahteva zahteva)
@@ -54,7 +52,8 @@ namespace RGIS_Gledalisce.Controllers
             {
                 new Claim(ClaimTypes.NameIdentifier, uporabnik.Id.ToString()),
                 new Claim(ClaimTypes.Name, uporabnik.Ime),
-                new Claim(ClaimTypes.Email, uporabnik.Email)
+                new Claim(ClaimTypes.Email, uporabnik.Email),
+                new Claim(ClaimTypes.Role, uporabnik.Vloga)
             };
 
             var identiteta = new ClaimsIdentity(
@@ -72,10 +71,10 @@ namespace RGIS_Gledalisce.Controllers
                 uporabnik.Id,
                 uporabnik.Ime,
                 uporabnik.Priimek,
-                uporabnik.Email
+                uporabnik.Email,
+                uporabnik.Vloga
             });
         }
-
 
         [Authorize]
         [HttpGet("profil")]
@@ -86,10 +85,10 @@ namespace RGIS_Gledalisce.Controllers
                 sporocilo = "Dostop do zaščitenih podatkov je dovoljen.",
                 id = User.FindFirst(ClaimTypes.NameIdentifier)?.Value,
                 ime = User.FindFirst(ClaimTypes.Name)?.Value,
-                email = User.FindFirst(ClaimTypes.Email)?.Value
+                email = User.FindFirst(ClaimTypes.Email)?.Value,
+                vloga = User.FindFirst(ClaimTypes.Role)?.Value
             });
         }
-
 
         [Authorize]
         [HttpPost("odjava")]
