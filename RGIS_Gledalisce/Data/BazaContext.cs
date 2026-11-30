@@ -14,11 +14,18 @@ namespace RGIS_Gledalisce.Data
 
         public DbSet<Predstava> Predstave { get; set; }
 
+        public DbSet<Termin> Termini { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Uporabnik>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
+
+            modelBuilder.Entity<Termin>()
+                .HasOne<Predstava>()
+                .WithMany()
+                .HasForeignKey(t => t.PredstavaId);
         }
     }
 }
