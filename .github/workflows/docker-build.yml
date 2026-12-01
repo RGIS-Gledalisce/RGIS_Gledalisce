@@ -11,6 +11,8 @@ env:
   IMAGE_NAME: rgis_gledalisce
   AZURE_WEBAPP_NAME: rgisgledalisce
   TEST_PROJECT: RGIS_Gledalisce.Tests/RGIS_Gledalisce.Tests.csproj
+  POSTMAN_COLLECTION: postman/RGIS_Gledalisce_API.postman_collection.json
+  API_PORT: 8083
 
 jobs:
   test:
@@ -40,7 +42,7 @@ jobs:
           dotnet test ${{ env.TEST_PROJECT }}
           --configuration Release
           --no-build
-          --settings coverage.runsettings          
+          --settings coverage.runsettings
           --logger "trx;LogFileName=test-results.trx"
           --collect:"Code Coverage;Format=cobertura"
           --results-directory TestResults
@@ -78,9 +80,137 @@ jobs:
             TestResults/
             CoverageReport/
 
-  build:
+  functional-tests:
     runs-on: ubuntu-latest
     needs: test
+
+    permissions:
+      contents: read
+      checks: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t ${{ env.IMAGE_NAME }}:ci -f ./RGIS_Gledalisce/Dockerfile .
+
+      - name: Build SDK image
+        run: docker build --target build -t rgis-sdk:ci -f ./RGIS_Gledalisce/Dockerfile .
+
+      - name: Prepare test database
+        run: |
+          mkdir -p "$RUNNER_TEMP/rgis-db"
+
+          docker run --rm \
+            -v "$RUNNER_TEMP/rgis-db:/db" \
+            rgis-sdk:ci sh -c 'dotnet tool install dotnet-ef --tool-path /tmp/ef --version 10.0.15 && /tmp/ef/dotnet-ef database update --connection "Data Source=/db/gledalisce.db"'
+
+          sudo chown -R 1654:1654 "$RUNNER_TEMP/rgis-db"
+
+      - name: Start API container
+        run: >
+          docker run -d --name rgis-api
+          -p 127.0.0.1:${{ env.API_PORT }}:8080
+          -v "$RUNNER_TEMP/rgis-db:/db"
+          -e ASPNETCORE_ENVIRONMENT=Development
+          -e "ConnectionStrings__DefaultConnection=Data Source=/db/gledalisce.db"
+          ${{ env.IMAGE_NAME }}:ci
+
+      - name: Wait for API
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:${{ env.API_PORT }}/api/deploy-test > /dev/null; then
+              echo "API je pripravljen"
+              exit 0
+            fi
+            sleep 2
+          done
+
+          docker logs rgis-api
+          exit 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Newman
+        run: npm install -g newman@6.2.3 newman-reporter-htmlextra
+
+      - name: Check Postman collection exists
+        run: |
+          if [ ! -f "${{ env.POSTMAN_COLLECTION }}" ]; then
+            echo "::error::Postman zbirka ne obstaja"
+            exit 1
+          fi
+
+      - name: Run Postman functional tests
+        run: |
+          BASE_URL="http://localhost:${{ env.API_PORT }}"
+          USER_PASSWORD=$(openssl rand -hex 16)
+          ADMIN_PASSWORD=$(openssl rand -hex 16)
+
+          echo "::add-mask::$USER_PASSWORD"
+          echo "::add-mask::$ADMIN_PASSWORD"
+
+          curl -fsS -X POST "$BASE_URL/api/registracija" \
+            -H "Content-Type: application/json" \
+            -d "{\"ime\":\"Test\",\"priimek\":\"Uporabnik\",\"email\":\"test@example.com\",\"geslo\":\"$USER_PASSWORD\"}"
+
+          curl -fsS -X POST "$BASE_URL/api/registracija" \
+            -H "Content-Type: application/json" \
+            -d "{\"ime\":\"Test\",\"priimek\":\"Administrator\",\"email\":\"admin@example.com\",\"geslo\":\"$ADMIN_PASSWORD\"}"
+
+          sudo python3 - "$RUNNER_TEMP/rgis-db/gledalisce.db" <<'PY'
+          import sqlite3
+          import sys
+
+          with sqlite3.connect(sys.argv[1]) as baza:
+              baza.execute(
+                  "UPDATE Uporabniki SET Vloga = ? WHERE Email = ?",
+                  ("Administrator", "admin@example.com")
+              )
+          PY
+
+          mkdir -p NewmanResults
+
+          newman run "${{ env.POSTMAN_COLLECTION }}" \
+            --env-var "base_url=$BASE_URL" \
+            --env-var "user_password=$USER_PASSWORD" \
+            --env-var "admin_password=$ADMIN_PASSWORD" \
+            --reporters cli,junit,htmlextra \
+            --reporter-junit-export NewmanResults/newman-results.xml \
+            --reporter-htmlextra-export NewmanResults/newman-report.html \
+            --reporter-htmlextra-skipSensitiveData
+
+      - name: API container logs
+        if: failure()
+        run: docker logs rgis-api || true
+
+      - name: Functional test report
+        uses: dorny/test-reporter@v2
+        if: always()
+        with:
+          name: Postman funkcionalni testi
+          path: NewmanResults/*.xml
+          reporter: java-junit
+
+      - name: Upload Newman results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: functional-test-results
+          path: NewmanResults/
+
+      - name: Stop API container
+        if: always()
+        run: docker rm -f rgis-api || true
+
+  build:
+    runs-on: ubuntu-latest
+    needs: functional-tests
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
 
     permissions:
       contents: read

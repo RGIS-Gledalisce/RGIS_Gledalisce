@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using RGIS_Gledalisce.Models;
 
 namespace RGIS_Gledalisce.Data
@@ -21,6 +22,10 @@ namespace RGIS_Gledalisce.Data
             modelBuilder.Entity<Uporabnik>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
+
+            modelBuilder.Entity<Uporabnik>()
+                .Property(u => u.Vloga)
+                .HasDefaultValue("Uporabnik");
 
             modelBuilder.Entity<Termin>()
                 .HasOne<Predstava>()
