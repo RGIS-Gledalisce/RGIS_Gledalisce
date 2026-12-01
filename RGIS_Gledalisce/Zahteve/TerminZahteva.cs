@@ -8,6 +8,9 @@ namespace RGIS_Gledalisce.Zahteve
         public int PredstavaId { get; set; }
 
         [Required]
-        public DateTime? Zacetek { get; set; }
+        public string Zacetek { get; set; } = "";
+
+        [Required]
+        public string Dvorana { get; set; } = "";
     }
 }
