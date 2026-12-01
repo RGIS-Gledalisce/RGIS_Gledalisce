@@ -86,6 +86,46 @@
       "response": []
     },
     {
+      "name": "POST - Dodajanje termina brez prijave",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Neprijavljen uporabnik ne more dodati termina\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"predstavaId\": 1,\r\n    \"zacetek\": \"2026-12-20T19:00:00\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "termin"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "POST - Prijava uporabnika",
       "event": [
         {
@@ -164,6 +204,46 @@
           "path": [
             "api",
             "predstava"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje termina kot uporabnik",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Navaden uporabnik ne more dodati termina\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"predstavaId\": 1,\r\n    \"zacetek\": \"2026-12-20T19:00:00\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "termin"
           ]
         }
       },
@@ -261,6 +341,259 @@
       "response": []
     },
     {
+      "name": "POST - Dodajanje termina kot administrator",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator lahko doda termin\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Termin je pravilno ustvarjen\", function () {",
+              "    var termin = pm.response.json();",
+              "    pm.expect(termin.id).to.be.above(0);",
+              "    pm.expect(termin.predstavaId).to.eql(",
+              "        Number(pm.collectionVariables.get(\"predstava_id\"))",
+              "    );",
+              "    pm.expect(termin.zacetek).to.eql(\"2026-12-20T19:00:00\");",
+              "    pm.expect(termin.dvorana).to.eql(\"Velika dvorana\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"predstavaId\": {{predstava_id}},\r\n    \"zacetek\": \"2026-12-20T19:00:00\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "termin"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje termina za neobstojeco predstavo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Predstava ne obstaja\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"predstavaId\": 99999,\r\n    \"zacetek\": \"2026-12-20T19:00:00\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "termin"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje termina brez datuma",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Datum termina je obvezen\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"predstavaId\": {{predstava_id}},\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "termin"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje termina brez ure",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Ura termina je obvezna\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"predstavaId\": {{predstava_id}},\r\n    \"zacetek\": \"2026-12-20\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "termin"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje termina v zasedeno dvorano",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Dvorana je v tem terminu ze zasedena\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"predstavaId\": {{predstava_id}},\r\n    \"zacetek\": \"2026-12-20T19:30:00\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "termin"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Spored terminov",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Spored terminov je dostopen\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Dodani termin je prikazan v sporedu\", function () {",
+              "    var termini = pm.response.json();",
+              "",
+              "    var termin = termini.find(t =>",
+              "        t.predstavaId === Number(pm.collectionVariables.get(\"predstava_id\")) &&",
+              "        t.zacetek === \"2026-12-20T19:00:00\" &&",
+              "        t.dvorana === \"Velika dvorana\"",
+              "    );",
+              "",
+              "    pm.expect(termin).to.not.be.undefined;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "termin"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "PUT - Urejanje predstave kot administrator",
       "event": [
         {
@@ -351,6 +684,14 @@
     },
     {
       "key": "predstava_id",
+      "value": ""
+    },
+    {
+      "key": "user_password",
+      "value": ""
+    },
+    {
+      "key": "admin_password",
       "value": ""
     }
   ]

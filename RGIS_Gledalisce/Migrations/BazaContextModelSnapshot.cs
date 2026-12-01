@@ -53,6 +53,29 @@ namespace RGIS_Gledalisce.Migrations
                     b.ToTable("Predstave");
                 });
 
+            modelBuilder.Entity("RGIS_Gledalisce.Models.Termin", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Dvorana")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PredstavaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Zacetek")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PredstavaId");
+
+                    b.ToTable("Termini");
+                });
+
             modelBuilder.Entity("RGIS_Gledalisce.Models.Uporabnik", b =>
                 {
                     b.Property<int>("Id")
@@ -87,6 +110,15 @@ namespace RGIS_Gledalisce.Migrations
                         .IsUnique();
 
                     b.ToTable("Uporabniki");
+                });
+
+            modelBuilder.Entity("RGIS_Gledalisce.Models.Termin", b =>
+                {
+                    b.HasOne("RGIS_Gledalisce.Models.Predstava", null)
+                        .WithMany()
+                        .HasForeignKey("PredstavaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

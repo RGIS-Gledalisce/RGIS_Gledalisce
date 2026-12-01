@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using RGIS_Gledalisce.Models;
 
 namespace RGIS_Gledalisce.Data
@@ -14,6 +15,8 @@ namespace RGIS_Gledalisce.Data
 
         public DbSet<Predstava> Predstave { get; set; }
 
+        public DbSet<Termin> Termini { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Uporabnik>()
@@ -23,6 +26,11 @@ namespace RGIS_Gledalisce.Data
             modelBuilder.Entity<Uporabnik>()
                 .Property(u => u.Vloga)
                 .HasDefaultValue("Uporabnik");
+
+            modelBuilder.Entity<Termin>()
+                .HasOne<Predstava>()
+                .WithMany()
+                .HasForeignKey(t => t.PredstavaId);
         }
     }
 }
