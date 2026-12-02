@@ -17,6 +17,10 @@ namespace RGIS_Gledalisce.Data
 
         public DbSet<Termin> Termini { get; set; }
 
+        public DbSet<VrstaDvorane> VrsteDvoran { get; set; }
+
+        public DbSet<ZasedenSedez> ZasedeniSedezi { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Uporabnik>()
@@ -31,6 +35,28 @@ namespace RGIS_Gledalisce.Data
                 .HasOne<Predstava>()
                 .WithMany()
                 .HasForeignKey(t => t.PredstavaId);
+            // En sedez je lahko na terminu zaseden samo enkrat
+            modelBuilder.Entity<ZasedenSedez>()
+                .HasIndex(z => new { z.TerminId, z.Vrsta, z.Sedez })
+                .IsUnique();
+
+            modelBuilder.Entity<ZasedenSedez>()
+                .HasOne<Termin>()
+                .WithMany()
+                .HasForeignKey(z => z.TerminId);
+
+            // Postavitev dvoran (razlicno stevilo sedezev po vrstah)
+            modelBuilder.Entity<VrstaDvorane>().HasData(
+                new VrstaDvorane { Id = 1, Dvorana = "Velika dvorana", StevilkaVrste = 1, SteviloSedezev = 10 },
+                new VrstaDvorane { Id = 2, Dvorana = "Velika dvorana", StevilkaVrste = 2, SteviloSedezev = 12 },
+                new VrstaDvorane { Id = 3, Dvorana = "Velika dvorana", StevilkaVrste = 3, SteviloSedezev = 14 },
+                new VrstaDvorane { Id = 4, Dvorana = "Velika dvorana", StevilkaVrste = 4, SteviloSedezev = 14 },
+                new VrstaDvorane { Id = 5, Dvorana = "Velika dvorana", StevilkaVrste = 5, SteviloSedezev = 16 },
+                new VrstaDvorane { Id = 6, Dvorana = "Mala dvorana", StevilkaVrste = 1, SteviloSedezev = 8 },
+                new VrstaDvorane { Id = 7, Dvorana = "Mala dvorana", StevilkaVrste = 2, SteviloSedezev = 8 },
+                new VrstaDvorane { Id = 8, Dvorana = "Mala dvorana", StevilkaVrste = 3, SteviloSedezev = 10 },
+                new VrstaDvorane { Id = 9, Dvorana = "Mala dvorana", StevilkaVrste = 4, SteviloSedezev = 10 }
+            );
         }
     }
 }

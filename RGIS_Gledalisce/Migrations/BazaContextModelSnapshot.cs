@@ -118,11 +118,129 @@ namespace RGIS_Gledalisce.Migrations
                     b.ToTable("Uporabniki");
                 });
 
+            modelBuilder.Entity("RGIS_Gledalisce.Models.VrstaDvorane", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Dvorana")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("StevilkaVrste")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SteviloSedezev")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("VrsteDvoran");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Dvorana = "Velika dvorana",
+                            StevilkaVrste = 1,
+                            SteviloSedezev = 10
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Dvorana = "Velika dvorana",
+                            StevilkaVrste = 2,
+                            SteviloSedezev = 12
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Dvorana = "Velika dvorana",
+                            StevilkaVrste = 3,
+                            SteviloSedezev = 14
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Dvorana = "Velika dvorana",
+                            StevilkaVrste = 4,
+                            SteviloSedezev = 14
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Dvorana = "Velika dvorana",
+                            StevilkaVrste = 5,
+                            SteviloSedezev = 16
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Dvorana = "Mala dvorana",
+                            StevilkaVrste = 1,
+                            SteviloSedezev = 8
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Dvorana = "Mala dvorana",
+                            StevilkaVrste = 2,
+                            SteviloSedezev = 8
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Dvorana = "Mala dvorana",
+                            StevilkaVrste = 3,
+                            SteviloSedezev = 10
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Dvorana = "Mala dvorana",
+                            StevilkaVrste = 4,
+                            SteviloSedezev = 10
+                        });
+                });
+
+            modelBuilder.Entity("RGIS_Gledalisce.Models.ZasedenSedez", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Sedez")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TerminId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Vrsta")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TerminId", "Vrsta", "Sedez")
+                        .IsUnique();
+
+                    b.ToTable("ZasedeniSedezi");
+                });
+
             modelBuilder.Entity("RGIS_Gledalisce.Models.Termin", b =>
                 {
                     b.HasOne("RGIS_Gledalisce.Models.Predstava", null)
                         .WithMany()
                         .HasForeignKey("PredstavaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RGIS_Gledalisce.Models.ZasedenSedez", b =>
+                {
+                    b.HasOne("RGIS_Gledalisce.Models.Termin", null)
+                        .WithMany()
+                        .HasForeignKey("TerminId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
