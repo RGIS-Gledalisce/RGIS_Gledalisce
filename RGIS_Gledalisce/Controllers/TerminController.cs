@@ -218,6 +218,81 @@ namespace RGIS_Gledalisce.Controllers
                 Vrste = nacrt
             });
         }
-       
+        [HttpPost("{id:int}/sedezi")]
+        public async Task<IActionResult> IzberiSedeze(int id, IzbiraSedezevZahteva vnos)
+        {
+            var termin = await baza.Termini.FindAsync(id);
+
+            if (termin == null)
+            {
+                return NotFound("Termin ne obstaja.");
+            }
+
+            if (termin.Zacetek <= DateTime.Now)
+            {
+                return BadRequest("Termin je ze potekel.");
+            }
+
+            if (vnos.Sedezi == null || vnos.Sedezi.Count == 0)
+            {
+                return BadRequest("Izberi vsaj en sedez.");
+            }
+
+            var izbrani = vnos.Sedezi
+                .Select(s => (s.Vrsta, s.Sedez))
+                .ToList();
+
+            if (izbrani.Distinct().Count() != izbrani.Count)
+            {
+                return BadRequest("Isti sedez je izbran veckrat.");
+            }
+
+            string dvorana = termin.Dvorana.Trim().ToLower();
+
+            var vrste = await baza.VrsteDvoran
+                .Where(v => v.Dvorana.ToLower() == dvorana)
+                .ToDictionaryAsync(v => v.StevilkaVrste, v => v.SteviloSedezev);
+
+            foreach (var (vrsta, sedez) in izbrani)
+            {
+                if (!vrste.TryGetValue(vrsta, out int steviloSedezev)
+                    || sedez < 1 || sedez > steviloSedezev)
+                {
+                    return BadRequest($"Sedez {sedez} v vrsti {vrsta} ne obstaja.");
+                }
+            }
+
+            var zasedeni = (await baza.ZasedeniSedezi
+                .Where(z => z.TerminId == id)
+                .ToListAsync())
+                .Select(z => (z.Vrsta, z.Sedez))
+                .ToHashSet();
+
+            var zasedeniIzbrani = izbrani
+                .Where(s => zasedeni.Contains(s))
+                .ToList();
+
+            if (zasedeniIzbrani.Count > 0)
+            {
+                return Conflict(new
+                {
+                    Sporocilo = "Nekateri izbrani sedezi so ze zasedeni.",
+                    Sedezi = zasedeniIzbrani.Select(s => new { s.Vrsta, s.Sedez })
+                });
+            }
+
+            return Ok(new
+            {
+                TerminId = termin.Id,
+                termin.Dvorana,
+                termin.Zacetek,
+                SteviloSedezev = izbrani.Count,
+                Sedezi = izbrani
+                    .OrderBy(s => s.Vrsta)
+                    .ThenBy(s => s.Sedez)
+                    .Select(s => new { s.Vrsta, s.Sedez })
+            });
+        }
+
     }
 }
