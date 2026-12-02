@@ -39,7 +39,71 @@ namespace RGIS_Gledalisce.Controllers
 
             return Ok(termini);
         }
+        [HttpGet("predstava/{predstavaId:int}")]
+        public async Task<IActionResult> VrniTerminePredstave(int predstavaId)
+        {
+            var predstava = await baza.Predstave.FindAsync(predstavaId);
 
+            if (predstava == null)
+            {
+                return NotFound("Predstava ne obstaja.");
+            }
+
+            DateTime zdaj = DateTime.Now;
+            string imePredstave = predstava.Ime;
+
+            var termini = await (
+                from termin in baza.Termini
+                where termin.PredstavaId == predstavaId
+                    && termin.Zacetek > zdaj
+                orderby termin.Zacetek
+                select new
+                {
+                    termin.Id,
+                    termin.PredstavaId,
+                    Ime = imePredstave,
+                    termin.Zacetek,
+                    termin.Dvorana,
+                    ProstaMesta = termin.Kapaciteta - termin.ProdaneKarte,
+                    Razprodan = termin.ProdaneKarte >= termin.Kapaciteta
+                }).ToListAsync();
+
+            return Ok(termini);
+        }
+
+        [HttpGet("{id:int}/izbira")]
+        public async Task<IActionResult> IzberiTermin(int id)
+        {
+            var termin = await baza.Termini.FindAsync(id);
+
+            if (termin == null)
+            {
+                return NotFound("Termin ne obstaja.");
+            }
+
+            if (termin.Zacetek <= DateTime.Now)
+            {
+                return BadRequest("Termin je ze potekel in ga ni mogoce izbrati.");
+            }
+
+            if (termin.ProdaneKarte >= termin.Kapaciteta)
+            {
+                return Conflict("Termin je razprodan.");
+            }
+
+            var predstava = await baza.Predstave.FindAsync(termin.PredstavaId);
+
+            return Ok(new
+            {
+                termin.Id,
+                termin.PredstavaId,
+                Ime = predstava?.Ime,
+                termin.Zacetek,
+                termin.Dvorana,
+                ProstaMesta = termin.Kapaciteta - termin.ProdaneKarte,
+                Sporocilo = "Termin izbran. Nadaljuj z izbiro sedezev."
+            });
+        }
         [Authorize(Roles = "Administrator")]
         [HttpPost("")]
         public async Task<IActionResult> DodajTermin(TerminZahteva vnos)
