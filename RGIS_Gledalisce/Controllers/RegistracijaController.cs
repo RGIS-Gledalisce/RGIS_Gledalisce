@@ -2,6 +2,7 @@
 using RGIS_Gledalisce.Data;
 using RGIS_Gledalisce.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 
@@ -11,6 +12,7 @@ namespace RGIS_Gledalisce.Controllers
     [Route("api/registracija")]
     public class RegistracijaController : ControllerBase
     {
+        private const int SqliteConstraintUnique = 2067;
         private readonly BazaContext _baza;
 
         public RegistracijaController(BazaContext baza)
@@ -64,7 +66,16 @@ namespace RGIS_Gledalisce.Controllers
 
             // 6. Uporabnika shranimo v SQLite.
             _baza.Uporabniki.Add(uporabnik);
-            await _baza.SaveChangesAsync();
+            try
+            {
+                await _baza.SaveChangesAsync();
+            }
+            catch (DbUpdateException napaka) when (
+                napaka.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteConstraintUnique } sqliteNapaka &&
+                sqliteNapaka.Message.Contains("'UNIQUE constraint failed: Uporabniki.Email'", StringComparison.Ordinal))
+            {
+                return Conflict("Uporabnik s tem e-postnim naslovom ze obstaja.");
+            }
 
             // 7. Vrnemo odgovor brez gesla ali hasha.
             return StatusCode(201, new
