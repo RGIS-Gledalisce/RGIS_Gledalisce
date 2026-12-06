@@ -78,15 +78,29 @@ namespace RGIS_Gledalisce.Controllers
 
         [Authorize]
         [HttpGet("profil")]
-        public IActionResult Profil()
+        public async Task<IActionResult> Profil()
         {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int id) || id <= 0)
+            {
+                return Unauthorized();
+            }
+
+            var uporabnik = await _baza.Uporabniki.AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Id == id);
+
+            if (uporabnik == null)
+            {
+                return NotFound();
+            }
+
             return Ok(new
             {
                 sporocilo = "Dostop do zaščitenih podatkov je dovoljen.",
-                id = User.FindFirst(ClaimTypes.NameIdentifier)?.Value,
-                ime = User.FindFirst(ClaimTypes.Name)?.Value,
-                email = User.FindFirst(ClaimTypes.Email)?.Value,
-                vloga = User.FindFirst(ClaimTypes.Role)?.Value
+                id = uporabnik.Id.ToString(),
+                ime = uporabnik.Ime,
+                priimek = uporabnik.Priimek,
+                email = uporabnik.Email,
+                vloga = uporabnik.Vloga
             });
         }
 
