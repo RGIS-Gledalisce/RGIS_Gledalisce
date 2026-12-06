@@ -126,6 +126,121 @@
       "response": []
     },
     {
+      "name": "POST - Prijava z napacnim geslom",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Prijava z napacnim geslom je zavrnjena\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"email\": \"test@example.com\",\r\n    \"geslo\": \"{{user_password}}-napacno\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/prijava",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "prijava"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Prijava z neregistriranim e-postnim naslovom",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Prijava z neregistriranim e-postnim naslovom je zavrnjena\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"email\": \"neregistriran@example.com\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/prijava",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "prijava"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Profil brez prijave",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Neprijavljen uporabnik nima dostopa do profila\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/prijava/profil",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "prijava",
+            "profil"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "POST - Prijava uporabnika",
       "event": [
         {
@@ -244,6 +359,102 @@
           "path": [
             "api",
             "termin"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Profil prijavljenega uporabnika",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Prijavljen uporabnik lahko dostopa do profila\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/prijava/profil",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "prijava",
+            "profil"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Odjava uporabnika",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Odjava je uspesna\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/prijava/odjava",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "prijava",
+            "odjava"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Profil po odjavi",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Odjavljen uporabnik nima dostopa do profila\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/prijava/profil",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "prijava",
+            "profil"
           ]
         }
       },
