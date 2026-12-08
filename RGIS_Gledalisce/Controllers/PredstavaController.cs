@@ -27,7 +27,27 @@ namespace RGIS_Gledalisce.Controllers
 
             return Ok(predstave);
         }
+        [HttpGet("iskanje")]
+        public async Task<IActionResult> IsciPredstave([FromQuery] string? naslov = null)
+        {
+            var predstave = await baza.Predstave.ToListAsync();
 
+            if (string.IsNullOrWhiteSpace(naslov))
+            {
+                return Ok(predstave);
+            }
+
+            var najdene = predstave
+                .Where(p => p.Ime.Contains(naslov.Trim(), StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            if (najdene.Count == 0)
+            {
+                return Ok(new { Sporocilo = "Ni najdenih predstav." });
+            }
+
+            return Ok(najdene);
+        }
         [Authorize(Roles = "Administrator")]
         [HttpPost("")]
         public async Task<IActionResult> DodajPredstavo(PredstavaZahteva vnos)
