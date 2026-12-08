@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/api/termin"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"predstavaId\": {{predstava_id}},\r
+
+    \    \"dvorana\": \"Velika dvorana\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Datum termina je obvezen", function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 23000

@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{base_url}}/api/predstava"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"ime\": \"Hamlet\",\r
+
+    \    \"opis\": \"Testna predstava\",\r
+
+    \    \"zanr\": \"Drama\",\r
+
+    \    \"reziser\": \"Test\",\r
+
+    \    \"dolzina\": 120,\r
+
+    \    \"zacetek\": \"2026-12-15T19:00:00\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Navaden uporabnik nima administratorskih pravic", function () {
+          pm.response.to.have.status(403);
+      });
+    language: text/javascript
+order: 9000

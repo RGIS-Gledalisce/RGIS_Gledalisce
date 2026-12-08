@@ -1,0 +1,32 @@
+$kind: http-request
+url: "{{base_url}}/api/termin"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"predstavaId\": {{predstava_id}},\r
+
+    \    \"zacetek\": \"2026-12-20T19:00:00\",\r
+
+    \    \"dvorana\": \"Velika dvorana\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Administrator lahko doda termin", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Termin je pravilno ustvarjen", function () {
+          var termin = pm.response.json();
+          pm.expect(termin.id).to.be.above(0);
+          pm.expect(termin.predstavaId).to.eql(
+              Number(pm.collectionVariables.get("predstava_id"))
+          );
+          pm.expect(termin.zacetek).to.eql("2026-12-20T19:00:00");
+          pm.expect(termin.dvorana).to.eql("Velika dvorana");
+      });
+    language: text/javascript
+order: 21000

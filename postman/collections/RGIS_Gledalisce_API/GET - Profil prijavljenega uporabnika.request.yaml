@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava/profil"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Prijavljen uporabnik lahko dostopa do profila", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Profil vsebuje osebne podatke prijavljenega uporabnika", function () {
+          const prijava = pm.collectionVariables.get("prijavljeni_profil");
+          pm.expect(prijava).to.be.a("string");
+          const uporabnik = JSON.parse(prijava);
+          const profil = pm.response.json();
+          pm.expect(uporabnik.id).to.be.a("number").and.above(0);
+          pm.expect(profil.ime).to.be.a("string").and.not.empty;
+          pm.expect(profil.priimek).to.be.a("string").and.not.empty;
+          pm.expect(profil.id).to.eql(String(uporabnik.id));
+          pm.expect(profil.ime).to.eql(uporabnik.ime);
+          pm.expect(profil.priimek).to.eql(uporabnik.priimek);
+          pm.expect(profil.email).to.eql("test@example.com");
+          pm.expect(profil.vloga).to.eql("Uporabnik");
+      });
+    language: text/javascript
+order: 11000

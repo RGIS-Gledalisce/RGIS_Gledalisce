@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{base_url}}/api/predstava"
+method: POST
+body:
+  type: json
+  content: "{}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Neprijavljen uporabnik nima dostopa", function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript
+settings:
+  disableCookies: true
+order: 3000

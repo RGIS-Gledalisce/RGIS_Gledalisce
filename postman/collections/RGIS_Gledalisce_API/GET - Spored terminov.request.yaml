@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{base_url}}/api/termin"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Spored terminov je dostopen", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Dodani termin je prikazan v sporedu", function () {
+          var termini = pm.response.json();
+
+          var termin = termini.find(t =>
+              t.predstavaId === Number(pm.collectionVariables.get("predstava_id")) &&
+              t.zacetek === "2026-12-20T19:00:00" &&
+              t.dvorana === "Velika dvorana"
+          );
+
+          pm.expect(termin).to.not.be.undefined;
+      });
+    language: text/javascript
+order: 26000
