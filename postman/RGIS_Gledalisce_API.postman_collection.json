@@ -1,1491 +1,1337 @@
 {
-    "info":  {
-                 "_postman_id":  "62afedcd-854a-4373-8b4f-d6fb57ea0ebe",
-                 "name":  "RGIS_Gledalisce_API",
-                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-                 "_exporter_id":  "60661910",
-                 "_collection_link":  "https://go.postman.co/collection/60661910-62afedcd-854a-4373-8b4f-d6fb57ea0ebe?source=collection_link"
-             },
-    "item":  [
-                 {
-                     "name":  "GET - Seznam predstav",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Status je 200 OK\", function () {",
-                                                                   "    pm.response.to.have.status(200);",
-                                                                   "});",
-                                                                   "",
-                                                                   "pm.test(\"Odgovor vsebuje seznam predstav\", function () {",
-                                                                   "    pm.expect(pm.response.json()).to.be.an(\"array\");",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "GET",
-                                     "header":  [
+  "info": {
+    "_postman_id": "62afedcd-854a-4373-8b4f-d6fb57ea0ebe",
+    "name": "RGIS_Gledalisce_API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60661910",
+    "_collection_link": "https://go.postman.co/collection/60661910-62afedcd-854a-4373-8b4f-d6fb57ea0ebe?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "GET - Seznam predstav",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status je 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Odgovor vsebuje seznam predstav\", function () {",
+              "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/predstava",
+          "host": ["{{base_url}}"],
+          "path": ["api", "predstava"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje predstave brez prijave",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Neprijavljen uporabnik nima dostopa\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/predstava",
+          "host": ["{{base_url}}"],
+          "path": ["api", "predstava"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje termina brez prijave",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Neprijavljen uporabnik ne more dodati termina\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"predstavaId\": 1,\r\n    \"zacetek\": \"2026-12-20T19:00:00\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": ["{{base_url}}"],
+          "path": ["api", "termin"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Prijava z napacnim geslom",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Prijava z napacnim geslom je zavrnjena\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"email\": \"test@example.com\",\r\n    \"geslo\": \"{{user_password}}-napacno\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/prijava",
+          "host": ["{{base_url}}"],
+          "path": ["api", "prijava"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Prijava z neregistriranim e-postnim naslovom",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Prijava z neregistriranim e-postnim naslovom je zavrnjena\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"email\": \"neregistriran@example.com\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/prijava",
+          "host": ["{{base_url}}"],
+          "path": ["api", "prijava"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Profil brez prijave",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Neprijavljen uporabnik nima dostopa do profila\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/prijava/profil",
+          "host": ["{{base_url}}"],
+          "path": ["api", "prijava", "profil"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Prijava uporabnika",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Prijava je uspesna\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Uporabnik ima pravilno vlogo\", function () {",
+              "    pm.expect(pm.response.json().vloga).to.eql(\"Uporabnik\");",
+              "});",
+              "",
+              "pm.collectionVariables.unset(\"prijavljeni_profil\");",
+              "if (pm.response.code === 200) {",
+              "    pm.collectionVariables.set(\"prijavljeni_profil\", JSON.stringify(pm.response.json()));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"email\": \"test@example.com\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/prijava",
+          "host": ["{{base_url}}"],
+          "path": ["api", "prijava"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje predstave kot uporabnik",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Navaden uporabnik nima administratorskih pravic\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"ime\": \"Hamlet\",\r\n    \"opis\": \"Testna predstava\",\r\n    \"zanr\": \"Drama\",\r\n    \"reziser\": \"Test\",\r\n    \"dolzina\": 120,\r\n    \"zacetek\": \"2026-12-15T19:00:00\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/predstava",
+          "host": ["{{base_url}}"],
+          "path": ["api", "predstava"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje termina kot uporabnik",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Navaden uporabnik ne more dodati termina\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"predstavaId\": 1,\r\n    \"zacetek\": \"2026-12-20T19:00:00\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": ["{{base_url}}"],
+          "path": ["api", "termin"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Profil prijavljenega uporabnika",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Prijavljen uporabnik lahko dostopa do profila\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Profil vsebuje osebne podatke prijavljenega uporabnika\", function () {",
+              "    const prijava = pm.collectionVariables.get(\"prijavljeni_profil\");",
+              "    pm.expect(prijava).to.be.a(\"string\");",
+              "    const uporabnik = JSON.parse(prijava);",
+              "    const profil = pm.response.json();",
+              "    pm.expect(uporabnik.id).to.be.a(\"number\").and.above(0);",
+              "    pm.expect(profil.ime).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(profil.priimek).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(profil.id).to.eql(String(uporabnik.id));",
+              "    pm.expect(profil.ime).to.eql(uporabnik.ime);",
+              "    pm.expect(profil.priimek).to.eql(uporabnik.priimek);",
+              "    pm.expect(profil.email).to.eql(\"test@example.com\");",
+              "    pm.expect(profil.vloga).to.eql(\"Uporabnik\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/prijava/profil",
+          "host": ["{{base_url}}"],
+          "path": ["api", "prijava", "profil"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Odjava uporabnika",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Odjava je uspesna\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/prijava/odjava",
+          "host": ["{{base_url}}"],
+          "path": ["api", "prijava", "odjava"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Profil po odjavi",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Odjavljen uporabnik nima dostopa do profila\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/prijava/profil",
+          "host": ["{{base_url}}"],
+          "path": ["api", "prijava", "profil"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Prijava administratorja",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Prijava administratorja je uspesna\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Uporabnik ima administratorsko vlogo\", function () {",
+              "    pm.expect(pm.response.json().vloga).to.eql(\"Administrator\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"email\": \"admin@example.com\",\r\n    \"geslo\": \"{{admin_password}}\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/prijava",
+          "host": ["{{base_url}}"],
+          "path": ["api", "prijava"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje predstave kot administrator",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator lahko doda predstavo\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Predstava je pravilno ustvarjena\", function () {",
+              "    const predstava = pm.response.json();",
+              "    pm.expect(predstava.id).to.be.a(\"number\");",
+              "    pm.expect(predstava.ime).to.eql(\"Hamlet\");",
+              "    pm.collectionVariables.set(\"predstava_id\", predstava.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"ime\": \"Hamlet\",\r\n    \"opis\": \"Testna predstava\",\r\n    \"zanr\": \"Drama\",\r\n    \"reziser\": \"Test\",\r\n    \"dolzina\": 120,\r\n    \"zacetek\": \"2026-12-15T19:00:00\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/predstava",
+          "host": ["{{base_url}}"],
+          "path": ["api", "predstava"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Iskanje predstav po celotnem naslovu",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Iskanje po celotnem naslovu je uspesno\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Najdena je ustrezna predstava\", function () {",
+              "    var predstave = pm.response.json();",
+              "",
+              "    pm.expect(predstave.some(p =\u003e",
+              "        p.ime === \"Hamlet\" \u0026\u0026",
+              "        p.id === Number(pm.collectionVariables.get(\"predstava_id\"))",
+              "    )).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/predstava/iskanje?naslov=Hamlet",
+          "host": ["{{base_url}}"],
+          "path": ["api", "predstava", "iskanje"],
+          "query": [
+            {
+              "key": "naslov",
+              "value": "Hamlet"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Iskanje predstav po delu naslova",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Iskanje po delu naslova je uspesno\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Najdene predstave vsebujejo iskani niz\", function () {",
+              "    var predstave = pm.response.json();",
+              "",
+              "    pm.expect(predstave.length).to.be.above(0);",
+              "",
+              "    pm.expect(predstave.every(p =\u003e",
+              "        p.ime.toLowerCase().includes(\"ham\")",
+              "    )).to.be.true;",
+              "",
+              "    pm.expect(predstave.some(p =\u003e",
+              "        p.id === Number(pm.collectionVariables.get(\"predstava_id\"))",
+              "    )).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/predstava/iskanje?naslov=Ham",
+          "host": ["{{base_url}}"],
+          "path": ["api", "predstava", "iskanje"],
+          "query": [
+            {
+              "key": "naslov",
+              "value": "Ham"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Iskanje brez razlikovanja velikih in malih crk",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Iskanje ne razlikuje velikih in malih crk\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Predstava Hamlet je najdena\", function () {",
+              "    var predstave = pm.response.json();",
+              "",
+              "    pm.expect(predstave.some(p =\u003e",
+              "        p.ime === \"Hamlet\" \u0026\u0026",
+              "        p.id === Number(pm.collectionVariables.get(\"predstava_id\"))",
+              "    )).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/predstava/iskanje?naslov=hAmLeT",
+          "host": ["{{base_url}}"],
+          "path": ["api", "predstava", "iskanje"],
+          "query": [
+            {
+              "key": "naslov",
+              "value": "hAmLeT"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Iskanje predstav brez rezultatov",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Iskanje je uspesno izvedeno\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Prikazano je obvestilo brez rezultatov\", function () {",
+              "    var odgovor = pm.response.json();",
+              "",
+              "    pm.expect(odgovor.sporocilo).to.eql(\"Ni najdenih predstav.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/predstava/iskanje?naslov=NeobstojecaPredstava99999",
+          "host": ["{{base_url}}"],
+          "path": ["api", "predstava", "iskanje"],
+          "query": [
+            {
+              "key": "naslov",
+              "value": "NeobstojecaPredstava99999"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Iskanje predstav s praznim nizom",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Iskanje s praznim nizom je uspesno\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "var predstave = pm.response.json();",
+              "",
+              "pm.test(\"Vrnjena je ustvarjena predstava\", function () {",
+              "    pm.expect(predstave).to.be.an(\"array\");",
+              "",
+              "    pm.expect(predstave.some(p =\u003e",
+              "        p.id === Number(pm.collectionVariables.get(\"predstava_id\"))",
+              "    )).to.be.true;",
+              "});",
+              "",
+              "pm.sendRequest(pm.variables.get(\"base_url\") + \"/api/predstava\", function (err, res) {",
+              "    pm.test(\"Vrne se celoten seznam predstav\", function () {",
+              "        pm.expect(err).to.not.exist;",
+              "        pm.expect(res.code).to.eql(200);",
+              "        pm.expect(predstave).to.deep.equal(res.json());",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/predstava/iskanje?naslov=",
+          "host": ["{{base_url}}"],
+          "path": ["api", "predstava", "iskanje"],
+          "query": [
+            {
+              "key": "naslov",
+              "value": ""
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje termina kot administrator",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator lahko doda termin\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Termin je pravilno ustvarjen\", function () {",
+              "    var termin = pm.response.json();",
+              "    pm.expect(termin.id).to.be.above(0);",
+              "    pm.expect(termin.predstavaId).to.eql(",
+              "        Number(pm.collectionVariables.get(\"predstava_id\"))",
+              "    );",
+              "    pm.expect(termin.zacetek).to.eql(\"2026-12-20T19:00:00\");",
+              "    pm.expect(termin.dvorana).to.eql(\"Velika dvorana\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"predstavaId\": {{predstava_id}},\r\n    \"zacetek\": \"2026-12-20T19:00:00\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": ["{{base_url}}"],
+          "path": ["api", "termin"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje termina za neobstojeco predstavo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Predstava ne obstaja\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"predstavaId\": 99999,\r\n    \"zacetek\": \"2026-12-20T19:00:00\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": ["{{base_url}}"],
+          "path": ["api", "termin"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje termina brez datuma",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Datum termina je obvezen\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"predstavaId\": {{predstava_id}},\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": ["{{base_url}}"],
+          "path": ["api", "termin"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje termina brez ure",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Ura termina je obvezna\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"predstavaId\": {{predstava_id}},\r\n    \"zacetek\": \"2026-12-20\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": ["{{base_url}}"],
+          "path": ["api", "termin"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Dodajanje termina v zasedeno dvorano",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Dvorana je v tem terminu ze zasedena\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"predstavaId\": {{predstava_id}},\r\n    \"zacetek\": \"2026-12-20T19:30:00\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": ["{{base_url}}"],
+          "path": ["api", "termin"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Spored terminov",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Spored terminov je dostopen\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Dodani termin je prikazan v sporedu\", function () {",
+              "    var termini = pm.response.json();",
+              "",
+              "    var termin = termini.find(t =\u003e",
+              "        t.predstavaId === Number(pm.collectionVariables.get(\"predstava_id\")) \u0026\u0026",
+              "        t.zacetek === \"2026-12-20T19:00:00\" \u0026\u0026",
+              "        t.dvorana === \"Velika dvorana\"",
+              "    );",
+              "",
+              "    pm.expect(termin).to.not.be.undefined;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/termin",
+          "host": ["{{base_url}}"],
+          "path": ["api", "termin"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Urejanje predstave kot administrator",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator lahko uredi predstavo\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Predstava je pravilno urejena\", function () {",
+              "    const predstava = pm.response.json();",
+              "    pm.expect(predstava.opis).to.eql(\"Urejena testna predstava\");",
+              "    pm.expect(predstava.dolzina).to.eql(150);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"ime\": \"Hamlet\",\r\n    \"opis\": \"Urejena testna predstava\",\r\n    \"zanr\": \"Drama\",\r\n    \"reziser\": \"Test\",\r\n    \"dolzina\": 150,\r\n    \"zacetek\": \"2026-12-15T19:00:00\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/predstava/{{predstava_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "predstava", "{{predstava_id}}"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE - Brisanje predstave kot administrator",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Administrator lahko izbrise predstavo\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Predstava je uspesno odstranjena\", function () {",
+              "    pm.expect(pm.response.text()).to.include(\"Predstava uspešno odstranjena.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/predstava/{{predstava_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "predstava", "{{predstava_id}}"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Registracija",
+      "item": [
+        {
+          "name": "POST - Uspešna registracija",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.variables.replaceIn(\"{{$guid}}\");",
+                  "pm.variables.set(\"registracija_email\", \"registracija-\" + id + \"@example.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Registracija vrne 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Odgovor vsebuje podatke novega uporabnika\", function () {",
+                  "    const uporabnik = pm.response.json();",
+                  "    pm.expect(uporabnik.id).to.be.a(\"number\").and.to.be.above(0);",
+                  "    pm.expect(uporabnik.ime).to.eql(\"Test\");",
+                  "    pm.expect(uporabnik.priimek).to.eql(\"Registracija\");",
+                  "    pm.expect(uporabnik.email).to.eql(pm.variables.get(\"registracija_email\"));",
+                  "    pm.expect(uporabnik.sporocilo).to.eql(\"Registracija uspesna.\");",
+                  "});",
+                  "",
+                  "pm.test(\"Odgovor ne vsebuje gesla ali hasha gesla\", function () {",
+                  "    const uporabnik = pm.response.json();",
+                  "    pm.expect(uporabnik).to.not.have.property(\"geslo\");",
+                  "    pm.expect(uporabnik).to.not.have.property(\"gesloHash\");",
+                  "    const zahteva = JSON.parse(pm.request.body.raw);",
+                  "    pm.expect(pm.response.text()).to.not.include(zahteva.geslo);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"ime\": \"Test\",\r\n    \"priimek\": \"Registracija\",\r\n    \"email\": \"{{registracija_email}}\",\r\n    \"geslo\": \"PostmanRegistracija123!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/registracija",
+              "host": ["{{base_url}}"],
+              "path": ["api", "registracija"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Registracija z že obstoječim e-poštnim naslovom",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Registracija vrne 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"ime\": \"Test\",\r\n    \"priimek\": \"Registracija\",\r\n    \"email\": \"{{registracija_email}}\",\r\n    \"geslo\": \"PostmanRegistracija123!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/registracija",
+              "host": ["{{base_url}}"],
+              "path": ["api", "registracija"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Registracija z neveljavnim e-po?tnim naslovom",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Registracija vrne 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"ime\": \"Test\",\r\n    \"priimek\": \"Registracija\",\r\n    \"email\": \"neveljaven-email\",\r\n    \"geslo\": \"PostmanRegistracija123!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/registracija",
+              "host": ["{{base_url}}"],
+              "path": ["api", "registracija"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Registracija brez obveznih podatkov",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Registracija vrne 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/registracija",
+              "host": ["{{base_url}}"],
+              "path": ["api", "registracija"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Ponastavitev gesla",
+      "item": [
+        {
+          "name": "Ponastavitev gesla - napacno staro geslo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"staroGeslo\": \"{{user_password}}-napacno\",\r\n    \"novoGeslo\": \"NovoTestGeslo123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/registracija/ponastavi-geslo",
+              "host": ["{{base_url}}"],
+              "path": ["api", "registracija", "ponastavi-geslo"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains an error message\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property(\"sporocilo\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
 
-                                                ],
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/predstava",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "predstava"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "POST - Dodajanje predstave brez prijave",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Neprijavljen uporabnik nima dostopa\", function () {",
-                                                                   "    pm.response.to.have.status(401);",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "protocolProfileBehavior":  {
-                                                     "disableCookies":  true
-                                                 },
-                     "request":  {
-                                     "method":  "POST",
-                                     "header":  [
-
-                                                ],
-                                     "body":  {
-                                                  "mode":  "raw",
-                                                  "raw":  "{}",
-                                                  "options":  {
-                                                                  "raw":  {
-                                                                              "language":  "json"
-                                                                          }
-                                                              }
-                                              },
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/predstava",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "predstava"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "POST - Dodajanje termina brez prijave",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Neprijavljen uporabnik ne more dodati termina\", function () {",
-                                                                   "    pm.response.to.have.status(401);",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "POST",
-                                     "header":  [
-
-                                                ],
-                                     "body":  {
-                                                  "mode":  "raw",
-                                                  "raw":  "{\r\n    \"predstavaId\": 1,\r\n    \"zacetek\": \"2026-12-20T19:00:00\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
-                                                  "options":  {
-                                                                  "raw":  {
-                                                                              "language":  "json"
-                                                                          }
-                                                              }
-                                              },
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/termin",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "termin"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "POST - Prijava z napacnim geslom",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Prijava z napacnim geslom je zavrnjena\", function () {",
-                                                                   "    pm.response.to.have.status(401);",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "POST",
-                                     "header":  [
-
-                                                ],
-                                     "body":  {
-                                                  "mode":  "raw",
-                                                  "raw":  "{\r\n    \"email\": \"test@example.com\",\r\n    \"geslo\": \"{{user_password}}-napacno\"\r\n}",
-                                                  "options":  {
-                                                                  "raw":  {
-                                                                              "language":  "json"
-                                                                          }
-                                                              }
-                                              },
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/prijava",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "prijava"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "POST - Prijava z neregistriranim e-postnim naslovom",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Prijava z neregistriranim e-postnim naslovom je zavrnjena\", function () {",
-                                                                   "    pm.response.to.have.status(401);",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "POST",
-                                     "header":  [
-
-                                                ],
-                                     "body":  {
-                                                  "mode":  "raw",
-                                                  "raw":  "{\r\n    \"email\": \"neregistriran@example.com\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
-                                                  "options":  {
-                                                                  "raw":  {
-                                                                              "language":  "json"
-                                                                          }
-                                                              }
-                                              },
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/prijava",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "prijava"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "GET - Profil brez prijave",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Neprijavljen uporabnik nima dostopa do profila\", function () {",
-                                                                   "    pm.response.to.have.status(401);",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "protocolProfileBehavior":  {
-                                                     "disableCookies":  true
-                                                 },
-                     "request":  {
-                                     "method":  "GET",
-                                     "header":  [
-
-                                                ],
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/prijava/profil",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "prijava",
-                                                              "profil"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "POST - Prijava uporabnika",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Prijava je uspesna\", function () {",
-                                                                   "    pm.response.to.have.status(200);",
-                                                                   "});",
-                                                                   "",
-                                                                   "pm.test(\"Uporabnik ima pravilno vlogo\", function () {",
-                                                                   "    pm.expect(pm.response.json().vloga).to.eql(\"Uporabnik\");",
-                                                                   "});",
-                                                                   "",
-                                                                   "pm.collectionVariables.unset(\"prijavljeni_profil\");",
-                                                                   "if (pm.response.code === 200) {",
-                                                                   "    pm.collectionVariables.set(\"prijavljeni_profil\", JSON.stringify(pm.response.json()));",
-                                                                   "}"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "POST",
-                                     "header":  [
-
-                                                ],
-                                     "body":  {
-                                                  "mode":  "raw",
-                                                  "raw":  "{\r\n    \"email\": \"test@example.com\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
-                                                  "options":  {
-                                                                  "raw":  {
-                                                                              "language":  "json"
-                                                                          }
-                                                              }
-                                              },
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/prijava",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "prijava"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "POST - Dodajanje predstave kot uporabnik",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Navaden uporabnik nima administratorskih pravic\", function () {",
-                                                                   "    pm.response.to.have.status(403);",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "POST",
-                                     "header":  [
-
-                                                ],
-                                     "body":  {
-                                                  "mode":  "raw",
-                                                  "raw":  "{\r\n    \"ime\": \"Hamlet\",\r\n    \"opis\": \"Testna predstava\",\r\n    \"zanr\": \"Drama\",\r\n    \"reziser\": \"Test\",\r\n    \"dolzina\": 120,\r\n    \"zacetek\": \"2026-12-15T19:00:00\"\r\n}",
-                                                  "options":  {
-                                                                  "raw":  {
-                                                                              "language":  "json"
-                                                                          }
-                                                              }
-                                              },
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/predstava",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "predstava"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "POST - Dodajanje termina kot uporabnik",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Navaden uporabnik ne more dodati termina\", function () {",
-                                                                   "    pm.response.to.have.status(403);",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "POST",
-                                     "header":  [
-
-                                                ],
-                                     "body":  {
-                                                  "mode":  "raw",
-                                                  "raw":  "{\r\n    \"predstavaId\": 1,\r\n    \"zacetek\": \"2026-12-20T19:00:00\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
-                                                  "options":  {
-                                                                  "raw":  {
-                                                                              "language":  "json"
-                                                                          }
-                                                              }
-                                              },
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/termin",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "termin"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "GET - Profil prijavljenega uporabnika",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Prijavljen uporabnik lahko dostopa do profila\", function () {",
-                                                                   "    pm.response.to.have.status(200);",
-                                                                   "});",
-                                                                   "",
-                                                                   "pm.test(\"Profil vsebuje osebne podatke prijavljenega uporabnika\", function () {",
-                                                                   "    const prijava = pm.collectionVariables.get(\"prijavljeni_profil\");",
-                                                                   "    pm.expect(prijava).to.be.a(\"string\");",
-                                                                   "    const uporabnik = JSON.parse(prijava);",
-                                                                   "    const profil = pm.response.json();",
-                                                                   "    pm.expect(uporabnik.id).to.be.a(\"number\").and.above(0);",
-                                                                   "    pm.expect(profil.ime).to.be.a(\"string\").and.not.empty;",
-                                                                   "    pm.expect(profil.priimek).to.be.a(\"string\").and.not.empty;",
-                                                                   "    pm.expect(profil.id).to.eql(String(uporabnik.id));",
-                                                                   "    pm.expect(profil.ime).to.eql(uporabnik.ime);",
-                                                                   "    pm.expect(profil.priimek).to.eql(uporabnik.priimek);",
-                                                                   "    pm.expect(profil.email).to.eql(\"test@example.com\");",
-                                                                   "    pm.expect(profil.vloga).to.eql(\"Uporabnik\");",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "GET",
-                                     "header":  [
-
-                                                ],
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/prijava/profil",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "prijava",
-                                                              "profil"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "POST - Odjava uporabnika",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Odjava je uspesna\", function () {",
-                                                                   "    pm.response.to.have.status(200);",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "POST",
-                                     "header":  [
-
-                                                ],
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/prijava/odjava",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "prijava",
-                                                              "odjava"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "GET - Profil po odjavi",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Odjavljen uporabnik nima dostopa do profila\", function () {",
-                                                                   "    pm.response.to.have.status(401);",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "GET",
-                                     "header":  [
-
-                                                ],
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/prijava/profil",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "prijava",
-                                                              "profil"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "POST - Prijava administratorja",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Prijava administratorja je uspesna\", function () {",
-                                                                   "    pm.response.to.have.status(200);",
-                                                                   "});",
-                                                                   "",
-                                                                   "pm.test(\"Uporabnik ima administratorsko vlogo\", function () {",
-                                                                   "    pm.expect(pm.response.json().vloga).to.eql(\"Administrator\");",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "POST",
-                                     "header":  [
-
-                                                ],
-                                     "body":  {
-                                                  "mode":  "raw",
-                                                  "raw":  "{\r\n    \"email\": \"admin@example.com\",\r\n    \"geslo\": \"{{admin_password}}\"\r\n}",
-                                                  "options":  {
-                                                                  "raw":  {
-                                                                              "language":  "json"
-                                                                          }
-                                                              }
-                                              },
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/prijava",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "prijava"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "POST - Dodajanje predstave kot administrator",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Administrator lahko doda predstavo\", function () {",
-                                                                   "    pm.response.to.have.status(200);",
-                                                                   "});",
-                                                                   "",
-                                                                   "pm.test(\"Predstava je pravilno ustvarjena\", function () {",
-                                                                   "    const predstava = pm.response.json();",
-                                                                   "    pm.expect(predstava.id).to.be.a(\"number\");",
-                                                                   "    pm.expect(predstava.ime).to.eql(\"Hamlet\");",
-                                                                   "    pm.collectionVariables.set(\"predstava_id\", predstava.id);",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "POST",
-                                     "header":  [
-
-                                                ],
-                                     "body":  {
-                                                  "mode":  "raw",
-                                                  "raw":  "{\r\n    \"ime\": \"Hamlet\",\r\n    \"opis\": \"Testna predstava\",\r\n    \"zanr\": \"Drama\",\r\n    \"reziser\": \"Test\",\r\n    \"dolzina\": 120,\r\n    \"zacetek\": \"2026-12-15T19:00:00\"\r\n}",
-                                                  "options":  {
-                                                                  "raw":  {
-                                                                              "language":  "json"
-                                                                          }
-                                                              }
-                                              },
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/predstava",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "predstava"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "GET - Iskanje predstav po celotnem naslovu",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Iskanje po celotnem naslovu je uspesno\", function () {",
-                                                                   "    pm.response.to.have.status(200);",
-                                                                   "});",
-                                                                   "",
-                                                                   "pm.test(\"Najdena je ustrezna predstava\", function () {",
-                                                                   "    var predstave = pm.response.json();",
-                                                                   "",
-                                                                   "    pm.expect(predstave.some(p =\u003e",
-                                                                   "        p.ime === \"Hamlet\" \u0026\u0026",
-                                                                   "        p.id === Number(pm.collectionVariables.get(\"predstava_id\"))",
-                                                                   "    )).to.be.true;",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "GET",
-                                     "header":  [
-
-                                                ],
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/predstava/iskanje?naslov=Hamlet",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "predstava",
-                                                              "iskanje"
-                                                          ],
-                                                 "query":  [
-                                                               {
-                                                                   "key":  "naslov",
-                                                                   "value":  "Hamlet"
-                                                               }
-                                                           ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "GET - Iskanje predstav po delu naslova",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Iskanje po delu naslova je uspesno\", function () {",
-                                                                   "    pm.response.to.have.status(200);",
-                                                                   "});",
-                                                                   "",
-                                                                   "pm.test(\"Najdene predstave vsebujejo iskani niz\", function () {",
-                                                                   "    var predstave = pm.response.json();",
-                                                                   "",
-                                                                   "    pm.expect(predstave.length).to.be.above(0);",
-                                                                   "",
-                                                                   "    pm.expect(predstave.every(p =\u003e",
-                                                                   "        p.ime.toLowerCase().includes(\"ham\")",
-                                                                   "    )).to.be.true;",
-                                                                   "",
-                                                                   "    pm.expect(predstave.some(p =\u003e",
-                                                                   "        p.id === Number(pm.collectionVariables.get(\"predstava_id\"))",
-                                                                   "    )).to.be.true;",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "GET",
-                                     "header":  [
-
-                                                ],
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/predstava/iskanje?naslov=Ham",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "predstava",
-                                                              "iskanje"
-                                                          ],
-                                                 "query":  [
-                                                               {
-                                                                   "key":  "naslov",
-                                                                   "value":  "Ham"
-                                                               }
-                                                           ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "GET - Iskanje brez razlikovanja velikih in malih crk",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Iskanje ne razlikuje velikih in malih crk\", function () {",
-                                                                   "    pm.response.to.have.status(200);",
-                                                                   "});",
-                                                                   "",
-                                                                   "pm.test(\"Predstava Hamlet je najdena\", function () {",
-                                                                   "    var predstave = pm.response.json();",
-                                                                   "",
-                                                                   "    pm.expect(predstave.some(p =\u003e",
-                                                                   "        p.ime === \"Hamlet\" \u0026\u0026",
-                                                                   "        p.id === Number(pm.collectionVariables.get(\"predstava_id\"))",
-                                                                   "    )).to.be.true;",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "GET",
-                                     "header":  [
-
-                                                ],
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/predstava/iskanje?naslov=hAmLeT",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "predstava",
-                                                              "iskanje"
-                                                          ],
-                                                 "query":  [
-                                                               {
-                                                                   "key":  "naslov",
-                                                                   "value":  "hAmLeT"
-                                                               }
-                                                           ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "GET - Iskanje predstav brez rezultatov",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Iskanje je uspesno izvedeno\", function () {",
-                                                                   "    pm.response.to.have.status(200);",
-                                                                   "});",
-                                                                   "",
-                                                                   "pm.test(\"Prikazano je obvestilo brez rezultatov\", function () {",
-                                                                   "    var odgovor = pm.response.json();",
-                                                                   "",
-                                                                   "    pm.expect(odgovor.sporocilo).to.eql(\"Ni najdenih predstav.\");",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "GET",
-                                     "header":  [
-
-                                                ],
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/predstava/iskanje?naslov=NeobstojecaPredstava99999",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "predstava",
-                                                              "iskanje"
-                                                          ],
-                                                 "query":  [
-                                                               {
-                                                                   "key":  "naslov",
-                                                                   "value":  "NeobstojecaPredstava99999"
-                                                               }
-                                                           ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "GET - Iskanje predstav s praznim nizom",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Iskanje s praznim nizom je uspesno\", function () {",
-                                                                   "    pm.response.to.have.status(200);",
-                                                                   "});",
-                                                                   "",
-                                                                   "var predstave = pm.response.json();",
-                                                                   "",
-                                                                   "pm.test(\"Vrnjena je ustvarjena predstava\", function () {",
-                                                                   "    pm.expect(predstave).to.be.an(\"array\");",
-                                                                   "",
-                                                                   "    pm.expect(predstave.some(p =\u003e",
-                                                                   "        p.id === Number(pm.collectionVariables.get(\"predstava_id\"))",
-                                                                   "    )).to.be.true;",
-                                                                   "});",
-                                                                   "",
-                                                                   "pm.sendRequest(pm.variables.get(\"base_url\") + \"/api/predstava\", function (err, res) {",
-                                                                   "    pm.test(\"Vrne se celoten seznam predstav\", function () {",
-                                                                   "        pm.expect(err).to.not.exist;",
-                                                                   "        pm.expect(res.code).to.eql(200);",
-                                                                   "        pm.expect(predstave).to.deep.equal(res.json());",
-                                                                   "    });",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "GET",
-                                     "header":  [
-
-                                                ],
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/predstava/iskanje?naslov=",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "predstava",
-                                                              "iskanje"
-                                                          ],
-                                                 "query":  [
-                                                               {
-                                                                   "key":  "naslov",
-                                                                   "value":  ""
-                                                               }
-                                                           ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "POST - Dodajanje termina kot administrator",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Administrator lahko doda termin\", function () {",
-                                                                   "    pm.response.to.have.status(200);",
-                                                                   "});",
-                                                                   "",
-                                                                   "pm.test(\"Termin je pravilno ustvarjen\", function () {",
-                                                                   "    var termin = pm.response.json();",
-                                                                   "    pm.expect(termin.id).to.be.above(0);",
-                                                                   "    pm.expect(termin.predstavaId).to.eql(",
-                                                                   "        Number(pm.collectionVariables.get(\"predstava_id\"))",
-                                                                   "    );",
-                                                                   "    pm.expect(termin.zacetek).to.eql(\"2026-12-20T19:00:00\");",
-                                                                   "    pm.expect(termin.dvorana).to.eql(\"Velika dvorana\");",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "POST",
-                                     "header":  [
-
-                                                ],
-                                     "body":  {
-                                                  "mode":  "raw",
-                                                  "raw":  "{\r\n    \"predstavaId\": {{predstava_id}},\r\n    \"zacetek\": \"2026-12-20T19:00:00\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
-                                                  "options":  {
-                                                                  "raw":  {
-                                                                              "language":  "json"
-                                                                          }
-                                                              }
-                                              },
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/termin",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "termin"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "POST - Dodajanje termina za neobstojeco predstavo",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Predstava ne obstaja\", function () {",
-                                                                   "    pm.response.to.have.status(404);",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "POST",
-                                     "header":  [
-
-                                                ],
-                                     "body":  {
-                                                  "mode":  "raw",
-                                                  "raw":  "{\r\n    \"predstavaId\": 99999,\r\n    \"zacetek\": \"2026-12-20T19:00:00\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
-                                                  "options":  {
-                                                                  "raw":  {
-                                                                              "language":  "json"
-                                                                          }
-                                                              }
-                                              },
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/termin",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "termin"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "POST - Dodajanje termina brez datuma",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Datum termina je obvezen\", function () {",
-                                                                   "    pm.response.to.have.status(400);",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "POST",
-                                     "header":  [
-
-                                                ],
-                                     "body":  {
-                                                  "mode":  "raw",
-                                                  "raw":  "{\r\n    \"predstavaId\": {{predstava_id}},\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
-                                                  "options":  {
-                                                                  "raw":  {
-                                                                              "language":  "json"
-                                                                          }
-                                                              }
-                                              },
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/termin",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "termin"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "POST - Dodajanje termina brez ure",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Ura termina je obvezna\", function () {",
-                                                                   "    pm.response.to.have.status(400);",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "POST",
-                                     "header":  [
-
-                                                ],
-                                     "body":  {
-                                                  "mode":  "raw",
-                                                  "raw":  "{\r\n    \"predstavaId\": {{predstava_id}},\r\n    \"zacetek\": \"2026-12-20\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
-                                                  "options":  {
-                                                                  "raw":  {
-                                                                              "language":  "json"
-                                                                          }
-                                                              }
-                                              },
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/termin",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "termin"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "POST - Dodajanje termina v zasedeno dvorano",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Dvorana je v tem terminu ze zasedena\", function () {",
-                                                                   "    pm.response.to.have.status(409);",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "POST",
-                                     "header":  [
-
-                                                ],
-                                     "body":  {
-                                                  "mode":  "raw",
-                                                  "raw":  "{\r\n    \"predstavaId\": {{predstava_id}},\r\n    \"zacetek\": \"2026-12-20T19:30:00\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
-                                                  "options":  {
-                                                                  "raw":  {
-                                                                              "language":  "json"
-                                                                          }
-                                                              }
-                                              },
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/termin",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "termin"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "GET - Spored terminov",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Spored terminov je dostopen\", function () {",
-                                                                   "    pm.response.to.have.status(200);",
-                                                                   "});",
-                                                                   "",
-                                                                   "pm.test(\"Dodani termin je prikazan v sporedu\", function () {",
-                                                                   "    var termini = pm.response.json();",
-                                                                   "",
-                                                                   "    var termin = termini.find(t =\u003e",
-                                                                   "        t.predstavaId === Number(pm.collectionVariables.get(\"predstava_id\")) \u0026\u0026",
-                                                                   "        t.zacetek === \"2026-12-20T19:00:00\" \u0026\u0026",
-                                                                   "        t.dvorana === \"Velika dvorana\"",
-                                                                   "    );",
-                                                                   "",
-                                                                   "    pm.expect(termin).to.not.be.undefined;",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "GET",
-                                     "header":  [
-
-                                                ],
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/termin",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "termin"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "PUT - Urejanje predstave kot administrator",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Administrator lahko uredi predstavo\", function () {",
-                                                                   "    pm.response.to.have.status(200);",
-                                                                   "});",
-                                                                   "",
-                                                                   "pm.test(\"Predstava je pravilno urejena\", function () {",
-                                                                   "    const predstava = pm.response.json();",
-                                                                   "    pm.expect(predstava.opis).to.eql(\"Urejena testna predstava\");",
-                                                                   "    pm.expect(predstava.dolzina).to.eql(150);",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "PUT",
-                                     "header":  [
-
-                                                ],
-                                     "body":  {
-                                                  "mode":  "raw",
-                                                  "raw":  "{\r\n    \"ime\": \"Hamlet\",\r\n    \"opis\": \"Urejena testna predstava\",\r\n    \"zanr\": \"Drama\",\r\n    \"reziser\": \"Test\",\r\n    \"dolzina\": 150,\r\n    \"zacetek\": \"2026-12-15T19:00:00\"\r\n}",
-                                                  "options":  {
-                                                                  "raw":  {
-                                                                              "language":  "json"
-                                                                          }
-                                                              }
-                                              },
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/predstava/{{predstava_id}}",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "predstava",
-                                                              "{{predstava_id}}"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "DELETE - Brisanje predstave kot administrator",
-                     "event":  [
-                                   {
-                                       "listen":  "test",
-                                       "script":  {
-                                                      "type":  "text/javascript",
-                                                      "exec":  [
-                                                                   "pm.test(\"Administrator lahko izbrise predstavo\", function () {",
-                                                                   "    pm.response.to.have.status(200);",
-                                                                   "});",
-                                                                   "",
-                                                                   "pm.test(\"Predstava je uspesno odstranjena\", function () {",
-                                                                   "    pm.expect(pm.response.text()).to.include(\"Predstava uspešno odstranjena.\");",
-                                                                   "});"
-                                                               ]
-                                                  }
-                                   }
-                               ],
-                     "request":  {
-                                     "method":  "DELETE",
-                                     "header":  [
-
-                                                ],
-                                     "url":  {
-                                                 "raw":  "{{base_url}}/api/predstava/{{predstava_id}}",
-                                                 "host":  [
-                                                              "{{base_url}}"
-                                                          ],
-                                                 "path":  [
-                                                              "api",
-                                                              "predstava",
-                                                              "{{predstava_id}}"
-                                                          ]
-                                             }
-                                 },
-                     "response":  [
-
-                                  ]
-                 },
-                 {
-                     "name":  "Registracija",
-                     "item":  [
-                                  {
-                                      "name":  "POST - Uspešna registracija",
-                                      "event":  [
-                                                    {
-                                                        "listen":  "prerequest",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "const id = pm.variables.replaceIn(\"{{$guid}}\");",
-                                                                                    "pm.variables.set(\"registracija_email\", \"registracija-\" + id + \"@example.com\");"
-                                                                                ]
-                                                                   }
-                                                    },
-                                                    {
-                                                        "listen":  "test",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "pm.test(\"Registracija vrne 201\", function () {",
-                                                                                    "    pm.response.to.have.status(201);",
-                                                                                    "});",
-                                                                                    "",
-                                                                                    "pm.test(\"Odgovor vsebuje podatke novega uporabnika\", function () {",
-                                                                                    "    const uporabnik = pm.response.json();",
-                                                                                    "    pm.expect(uporabnik.id).to.be.a(\"number\").and.to.be.above(0);",
-                                                                                    "    pm.expect(uporabnik.ime).to.eql(\"Test\");",
-                                                                                    "    pm.expect(uporabnik.priimek).to.eql(\"Registracija\");",
-                                                                                    "    pm.expect(uporabnik.email).to.eql(pm.variables.get(\"registracija_email\"));",
-                                                                                    "    pm.expect(uporabnik.sporocilo).to.eql(\"Registracija uspesna.\");",
-                                                                                    "});",
-                                                                                    "",
-                                                                                    "pm.test(\"Odgovor ne vsebuje gesla ali hasha gesla\", function () {",
-                                                                                    "    const uporabnik = pm.response.json();",
-                                                                                    "    pm.expect(uporabnik).to.not.have.property(\"geslo\");",
-                                                                                    "    pm.expect(uporabnik).to.not.have.property(\"gesloHash\");",
-                                                                                    "    const zahteva = JSON.parse(pm.request.body.raw);",
-                                                                                    "    pm.expect(pm.response.text()).to.not.include(zahteva.geslo);",
-                                                                                    "});"
-                                                                                ]
-                                                                   }
-                                                    }
-                                                ],
-                                      "request":  {
-                                                      "method":  "POST",
-                                                      "header":  [
-
-                                                                 ],
-                                                      "body":  {
-                                                                   "mode":  "raw",
-                                                                   "raw":  "{\r\n    \"ime\": \"Test\",\r\n    \"priimek\": \"Registracija\",\r\n    \"email\": \"{{registracija_email}}\",\r\n    \"geslo\": \"PostmanRegistracija123!\"\r\n}",
-                                                                   "options":  {
-                                                                                   "raw":  {
-                                                                                               "language":  "json"
-                                                                                           }
-                                                                               }
-                                                               },
-                                                      "url":  {
-                                                                  "raw":  "{{base_url}}/api/registracija",
-                                                                  "host":  [
-                                                                               "{{base_url}}"
-                                                                           ],
-                                                                  "path":  [
-                                                                               "api",
-                                                                               "registracija"
-                                                                           ]
-                                                              }
-                                                  },
-                                      "response":  [
-
-                                                   ]
-                                  },
-                                  {
-                                      "name":  "POST - Registracija z že obstoječim e-poštnim naslovom",
-                                      "event":  [
-                                                    {
-                                                        "listen":  "test",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "pm.test(\"Registracija vrne 409\", function () {",
-                                                                                    "    pm.response.to.have.status(409);",
-                                                                                    "});"
-                                                                                ]
-                                                                   }
-                                                    }
-                                                ],
-                                      "request":  {
-                                                      "method":  "POST",
-                                                      "header":  [
-
-                                                                 ],
-                                                      "body":  {
-                                                                   "mode":  "raw",
-                                                                   "raw":  "{\r\n    \"ime\": \"Test\",\r\n    \"priimek\": \"Registracija\",\r\n    \"email\": \"{{registracija_email}}\",\r\n    \"geslo\": \"PostmanRegistracija123!\"\r\n}",
-                                                                   "options":  {
-                                                                                   "raw":  {
-                                                                                               "language":  "json"
-                                                                                           }
-                                                                               }
-                                                               },
-                                                      "url":  {
-                                                                  "raw":  "{{base_url}}/api/registracija",
-                                                                  "host":  [
-                                                                               "{{base_url}}"
-                                                                           ],
-                                                                  "path":  [
-                                                                               "api",
-                                                                               "registracija"
-                                                                           ]
-                                                              }
-                                                  },
-                                      "response":  [
-
-                                                   ]
-                                  },
-                                  {
-                                      "name":  "POST - Registracija z neveljavnim e-po?tnim naslovom",
-                                      "event":  [
-                                                    {
-                                                        "listen":  "test",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "pm.test(\"Registracija vrne 400\", function () {",
-                                                                                    "    pm.response.to.have.status(400);",
-                                                                                    "});"
-                                                                                ]
-                                                                   }
-                                                    }
-                                                ],
-                                      "request":  {
-                                                      "method":  "POST",
-                                                      "header":  [
-
-                                                                 ],
-                                                      "body":  {
-                                                                   "mode":  "raw",
-                                                                   "raw":  "{\r\n    \"ime\": \"Test\",\r\n    \"priimek\": \"Registracija\",\r\n    \"email\": \"neveljaven-email\",\r\n    \"geslo\": \"PostmanRegistracija123!\"\r\n}",
-                                                                   "options":  {
-                                                                                   "raw":  {
-                                                                                               "language":  "json"
-                                                                                           }
-                                                                               }
-                                                               },
-                                                      "url":  {
-                                                                  "raw":  "{{base_url}}/api/registracija",
-                                                                  "host":  [
-                                                                               "{{base_url}}"
-                                                                           ],
-                                                                  "path":  [
-                                                                               "api",
-                                                                               "registracija"
-                                                                           ]
-                                                              }
-                                                  },
-                                      "response":  [
-
-                                                   ]
-                                  },
-                                  {
-                                      "name":  "POST - Registracija brez obveznih podatkov",
-                                      "event":  [
-                                                    {
-                                                        "listen":  "test",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "pm.test(\"Registracija vrne 400\", function () {",
-                                                                                    "    pm.response.to.have.status(400);",
-                                                                                    "});"
-                                                                                ]
-                                                                   }
-                                                    }
-                                                ],
-                                      "request":  {
-                                                      "method":  "POST",
-                                                      "header":  [
-
-                                                                 ],
-                                                      "body":  {
-                                                                   "mode":  "raw",
-                                                                   "raw":  "{}",
-                                                                   "options":  {
-                                                                                   "raw":  {
-                                                                                               "language":  "json"
-                                                                                           }
-                                                                               }
-                                                               },
-                                                      "url":  {
-                                                                  "raw":  "{{base_url}}/api/registracija",
-                                                                  "host":  [
-                                                                               "{{base_url}}"
-                                                                           ],
-                                                                  "path":  [
-                                                                               "api",
-                                                                               "registracija"
-                                                                           ]
-                                                              }
-                                                  },
-                                      "response":  [
-
-                                                   ]
-                                  }
-                              ]
-                 }
-             ],
-    "variable":  [
-                     {
-                         "key":  "base_url",
-                         "value":  ""
-                     },
-                     {
-                         "key":  "predstava_id",
-                         "value":  ""
-                     },
-                     {
-                         "key":  "user_password",
-                         "value":  ""
-                     },
-                     {
-                         "key":  "admin_password",
-                         "value":  ""
-                     }
-                 ]
+        {
+          "name": "Ponastavitev gesla - prazna polja",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"staroGeslo\": \"\",\r\n    \"novoGeslo\": \"NovoGeslo123!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/registracija/ponastavi-geslo",
+              "host": ["{{base_url}}"],
+              "path": ["api", "registracija", "ponastavi-geslo"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains an error message\", function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property(\"sporocilo\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Ponastavitev gesla - neprijavljen uporabnik",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"staroGeslo\": \"StaroGeslo123!\",\r\n    \"novoGeslo\": \"NovoGeslo123!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/registracija/ponastavi-geslo",
+              "host": ["{{base_url}}"],
+              "path": ["api", "registracija", "ponastavi-geslo"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": ""
+    },
+    {
+      "key": "predstava_id",
+      "value": ""
+    },
+    {
+      "key": "user_password",
+      "value": ""
+    },
+    {
+      "key": "admin_password",
+      "value": ""
+    }
+  ]
 }

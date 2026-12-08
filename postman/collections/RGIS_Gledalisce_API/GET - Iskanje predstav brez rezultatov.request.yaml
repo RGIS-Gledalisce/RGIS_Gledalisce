@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/api/predstava/iskanje?naslov=NeobstojecaPredstava99999"
+method: GET
+queryParams:
+  naslov: NeobstojecaPredstava99999
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Iskanje je uspesno izvedeno", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Prikazano je obvestilo brez rezultatov", function () {
+          var odgovor = pm.response.json();
+
+          pm.expect(odgovor.sporocilo).to.eql("Ni najdenih predstav.");
+      });
+    language: text/javascript
+order: 19000

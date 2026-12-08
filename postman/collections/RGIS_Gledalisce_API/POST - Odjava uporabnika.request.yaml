@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava/odjava"
+method: POST
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Odjava je uspesna", function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 12000
