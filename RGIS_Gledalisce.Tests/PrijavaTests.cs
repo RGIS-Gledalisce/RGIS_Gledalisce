@@ -11,6 +11,12 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using System.Security.Claims;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
 
 namespace RGIS_Gledalisce.Tests
 {
@@ -194,7 +200,7 @@ namespace RGIS_Gledalisce.Tests
 
 
         [TestMethod]
-        public void Test_Profil_PodatkiUporabnika()
+        public async Task Test_Profil_PodatkiUporabnika()
         {
             // Ustvarimo začasno podatkovno bazo.
             var options = new DbContextOptionsBuilder<BazaContext>()
@@ -203,12 +209,23 @@ namespace RGIS_Gledalisce.Tests
 
             using var baza = new BazaContext(options);
 
-            // Pripravimo podatke prijavljenega uporabnika.
+            var uporabnik = new Uporabnik
+            {
+                Ime = "Janez",
+                Priimek = "Novak",
+                Email = "janez@gmail.com",
+                Vloga = "Uporabnik"
+            };
+            baza.Uporabniki.Add(uporabnik);
+            await baza.SaveChangesAsync();
+
+            // Prijavni piškotek lahko vsebuje zastarele podatke.
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.NameIdentifier, "1"),
-                new Claim(ClaimTypes.Name, "Janez"),
-                new Claim(ClaimTypes.Email, "janez@gmail.com")
+                new Claim(ClaimTypes.NameIdentifier, uporabnik.Id.ToString()),
+                new Claim(ClaimTypes.Name, "Staro ime"),
+                new Claim(ClaimTypes.Email, "stari@example.com"),
+                new Claim(ClaimTypes.Role, "Administrator")
             };
 
             var identity = new ClaimsIdentity(claims, "TestAuth");
@@ -228,30 +245,91 @@ namespace RGIS_Gledalisce.Tests
             };
 
             // Pridobimo profil uporabnika.
-            var rezultat = controller.Profil();
+            var rezultat = await controller.Profil();
 
             // Preverimo, ali metoda vrne 200 OK.
             var odgovor = Assert.IsInstanceOfType<OkObjectResult>(rezultat);
 
             // Preverimo podatke v odgovoru.
-            var podatki = odgovor.Value!;
-
-            Assert.AreEqual(
-                "1",
-                podatki.GetType().GetProperty("id")?.GetValue(podatki)
-            );
-
-            Assert.AreEqual(
-                "Janez",
-                podatki.GetType().GetProperty("ime")?.GetValue(podatki)
-            );
-
-            Assert.AreEqual(
-                "janez@gmail.com",
-                podatki.GetType().GetProperty("email")?.GetValue(podatki)
-            );
+            PreveriProfil(JsonSerializer.SerializeToElement(odgovor.Value), uporabnik);
         }
 
+        [TestMethod]
+        public async Task Test_Profil_Http_VsakUporabnikVidiSamoSvojProfil()
+        {
+            string potBaze = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".db");
+            try
+            {
+                using var factory = new WebApplicationFactory<Program>()
+                    .WithWebHostBuilder(builder =>
+                    {
+                        builder.UseEnvironment("Production");
+                        builder.ConfigureAppConfiguration((_, config) =>
+                            config.AddInMemoryCollection(new Dictionary<string, string?>
+                            {
+                                ["ConnectionStrings:DefaultConnection"] =
+                                    $"Data Source={potBaze};Pooling=False"
+                            }));
+                    });
+
+                var janez = new Uporabnik
+                {
+                    Ime = "Janez", Priimek = "Novak", Email = "janez@example.com"
+                };
+                var maja = new Uporabnik
+                {
+                    Ime = "Maja", Priimek = "Kranjc", Email = "maja@example.com"
+                };
+                const string geslo = "Test123!";
+                var hasher = new PasswordHasher<Uporabnik>();
+                janez.GesloHash = hasher.HashPassword(janez, geslo);
+                maja.GesloHash = hasher.HashPassword(maja, geslo);
+
+                using (var scope = factory.Services.CreateScope())
+                {
+                    var baza = scope.ServiceProvider.GetRequiredService<BazaContext>();
+                    await baza.Database.EnsureCreatedAsync();
+                    baza.Uporabniki.AddRange(janez, maja);
+                    await baza.SaveChangesAsync();
+                }
+
+                var options = new WebApplicationFactoryClientOptions
+                {
+                    AllowAutoRedirect = false,
+                    BaseAddress = new Uri("https://localhost")
+                };
+                using var janezClient = factory.CreateClient(options);
+                using var majaClient = factory.CreateClient(options);
+
+                using var prijavaJaneza = await janezClient.PostAsJsonAsync(
+                    "/api/prijava", new { janez.Email, Geslo = geslo });
+                using var prijavaMaje = await majaClient.PostAsJsonAsync(
+                    "/api/prijava", new { maja.Email, Geslo = geslo });
+                Assert.AreEqual(HttpStatusCode.OK, prijavaJaneza.StatusCode);
+                Assert.AreEqual(HttpStatusCode.OK, prijavaMaje.StatusCode);
+
+                const string potProfila = "/api/prijava/profil";
+                using var profilJaneza = await janezClient.GetAsync($"{potProfila}?id={maja.Id}");
+                using var profilMaje = await majaClient.GetAsync($"{potProfila}?id={janez.Id}");
+                Assert.AreEqual(HttpStatusCode.OK, profilJaneza.StatusCode);
+                Assert.AreEqual(HttpStatusCode.OK, profilMaje.StatusCode);
+                PreveriProfil(await profilJaneza.Content.ReadFromJsonAsync<JsonElement>(), janez);
+                PreveriProfil(await profilMaje.Content.ReadFromJsonAsync<JsonElement>(), maja);
+            }
+            finally
+            {
+                File.Delete(potBaze);
+            }
+        }
+
+        private static void PreveriProfil(JsonElement profil, Uporabnik uporabnik)
+        {
+            Assert.AreEqual(uporabnik.Id.ToString(), profil.GetProperty("id").GetString());
+            Assert.AreEqual(uporabnik.Ime, profil.GetProperty("ime").GetString());
+            Assert.AreEqual(uporabnik.Priimek, profil.GetProperty("priimek").GetString());
+            Assert.AreEqual(uporabnik.Email, profil.GetProperty("email").GetString());
+            Assert.AreEqual(uporabnik.Vloga, profil.GetProperty("vloga").GetString());
+        }
 
         [TestMethod]
         public async Task Test_Odjava_Uspesna()
@@ -300,7 +378,11 @@ namespace RGIS_Gledalisce.Tests
 
 
         [TestMethod]
-        public void Test_Profil_ManjkajociPodatki()
+        [DataRow(null, StatusCodes.Status401Unauthorized)]
+        [DataRow("neveljaven", StatusCodes.Status401Unauthorized)]
+        [DataRow("0", StatusCodes.Status401Unauthorized)]
+        [DataRow("1", StatusCodes.Status404NotFound)]
+        public async Task Test_Profil_ManjkajociPodatki(string? id, int status)
         {
             // Ustvarimo začasno podatkovno bazo.
             var options = new DbContextOptionsBuilder<BazaContext>()
@@ -309,11 +391,15 @@ namespace RGIS_Gledalisce.Tests
 
             using var baza = new BazaContext(options);
 
-            // Uporabnik nima nastavljenih podatkov.
+            var identity = new ClaimsIdentity(authenticationType: "TestAuth");
+            if (id != null)
+            {
+                identity.AddClaim(new Claim(ClaimTypes.NameIdentifier, id));
+            }
+
             var httpContext = new DefaultHttpContext
             {
-                User = new ClaimsPrincipal(
-                    new ClaimsIdentity(authenticationType: "TestAuth"))
+                User = new ClaimsPrincipal(identity)
             };
 
             var controller = new PrijavaController(baza)
@@ -325,12 +411,9 @@ namespace RGIS_Gledalisce.Tests
             };
 
             // Pridobimo profil.
-            var rezultat = controller.Profil();
-
-            var odgovor = Assert.IsInstanceOfType<OkObjectResult>(rezultat);
-
-            // Preverimo, da metoda vrne odgovor.
-            Assert.IsNotNull(odgovor.Value);
+            var rezultat = await controller.Profil();
+            var odgovor = Assert.IsInstanceOfType<StatusCodeResult>(rezultat);
+            Assert.AreEqual(status, odgovor.StatusCode);
         }
 
     }

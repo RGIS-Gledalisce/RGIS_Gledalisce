@@ -53,7 +53,7 @@ namespace RGIS_Gledalisce.Tests
         [TestMethod]
         [DataRow("Uporabnik")]
         [DataRow("Administrator")]
-        public void Test_Profil_Vloga(string vloga)
+        public async Task Test_Profil_Vloga(string vloga)
         {
             var options = new DbContextOptionsBuilder<BazaContext>()
                 .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -61,9 +61,13 @@ namespace RGIS_Gledalisce.Tests
 
             using var baza = new BazaContext(options);
 
+            var uporabnik = new Uporabnik { Vloga = vloga };
+            baza.Uporabniki.Add(uporabnik);
+            await baza.SaveChangesAsync();
+
             var claims = new[]
             {
-                new Claim(ClaimTypes.Role, vloga)
+                new Claim(ClaimTypes.NameIdentifier, uporabnik.Id.ToString())
             };
 
             var controller = new PrijavaController(baza)
@@ -78,7 +82,7 @@ namespace RGIS_Gledalisce.Tests
                 }
             };
 
-            var rezultat = controller.Profil();
+            var rezultat = await controller.Profil();
 
             var odgovor = Assert.IsInstanceOfType<OkObjectResult>(rezultat);
 
