@@ -179,4 +179,120 @@ public class DvoranaSedeziTests
             }
         }
     }
-}
+        [TestMethod]
+        [DataRow("ProstSedez", 200)]
+        [DataRow("VecSedezev", 200)]
+        [DataRow("ZasedenSedez", 409)]
+        [DataRow("NeobstojecSedez", 400)]
+        [DataRow("PodvojenSedez", 400)]
+        [DataRow("BrezSedezev", 400)]
+        [DataRow("PretekliTermin", 400)]
+        [DataRow("NeobstojecTermin", 404)]
+        public async Task Test_IzbiraSedezev(string primer, int status)
+        {
+            string potBaze = Path.Combine(
+                Path.GetTempPath(), Guid.NewGuid() + ".db");
+
+            try
+            {
+                using var factory = UstvariFactory(potBaze);
+                using var scope = factory.Services.CreateScope();
+
+                var baza = scope.ServiceProvider
+                    .GetRequiredService<BazaContext>();
+
+                await baza.Database.EnsureCreatedAsync();
+
+                var termin = await PripraviTermin(
+                    baza, "Velika dvorana", primer == "PretekliTermin");
+
+                int terminId = primer == "NeobstojecTermin"
+                    ? 99999
+                    : termin.Id;
+
+                object[] sedezi = primer switch
+                {
+                    "VecSedezev" => new object[]
+                    {
+                 new { Vrsta = 3, Sedez = 2 },
+                 new { Vrsta = 1, Sedez = 1 },
+                 new { Vrsta = 1, Sedez = 2 }
+                    },
+                    "ZasedenSedez" => new object[]
+                    {
+                 new { Vrsta = 1, Sedez = 1 },
+                 new { Vrsta = 2, Sedez = 5 }
+                    },
+                    // Vrsta 1 ima samo 10 sedezev.
+                    "NeobstojecSedez" => new object[]
+                    {
+                 new { Vrsta = 1, Sedez = 11 }
+                    },
+                    "PodvojenSedez" => new object[]
+                    {
+                 new { Vrsta = 1, Sedez = 1 },
+                 new { Vrsta = 1, Sedez = 1 }
+                    },
+                    "BrezSedezev" => new object[0],
+                    _ => new object[]
+                    {
+                 new { Vrsta = 1, Sedez = 1 }
+                    }
+                };
+
+                using var client = factory.CreateClient(options);
+
+                var odgovor = await client.PostAsJsonAsync(
+                    $"/api/termin/{terminId}/sedezi",
+                    new { Sedezi = sedezi });
+
+                Assert.AreEqual(status, (int)odgovor.StatusCode);
+
+                // Izbira ne sme zapisati sedezev kot zasedenih (to dela nakup).
+                Assert.AreEqual(
+                    1,
+                    baza.ZasedeniSedezi.Count(z => z.TerminId == termin.Id));
+
+                if (status != 200)
+                {
+                    return;
+                }
+
+                var vsebina = await odgovor.Content.ReadAsStringAsync();
+                using var json = JsonDocument.Parse(vsebina);
+                var povzetek = json.RootElement;
+
+                var izbrani = povzetek.GetProperty("sedezi");
+
+                if (primer == "VecSedezev")
+                {
+                    // Vsi izbrani sedezi so v povzetku, urejeni po vrsti in sedezu.
+                    Assert.AreEqual(
+                        3, povzetek.GetProperty("steviloSedezev").GetInt32());
+                    Assert.AreEqual(3, izbrani.GetArrayLength());
+
+                    Assert.AreEqual(1, izbrani[0].GetProperty("vrsta").GetInt32());
+                    Assert.AreEqual(1, izbrani[0].GetProperty("sedez").GetInt32());
+                    Assert.AreEqual(1, izbrani[1].GetProperty("vrsta").GetInt32());
+                    Assert.AreEqual(2, izbrani[1].GetProperty("sedez").GetInt32());
+                    Assert.AreEqual(3, izbrani[2].GetProperty("vrsta").GetInt32());
+                    Assert.AreEqual(2, izbrani[2].GetProperty("sedez").GetInt32());
+                }
+                else
+                {
+                    Assert.AreEqual(
+                        1, povzetek.GetProperty("steviloSedezev").GetInt32());
+                    Assert.AreEqual(1, izbrani.GetArrayLength());
+                }
+            }
+            finally
+            {
+                if (File.Exists(potBaze))
+                {
+                    File.Delete(potBaze);
+                }
+            }
+        }
+
+
+    }
