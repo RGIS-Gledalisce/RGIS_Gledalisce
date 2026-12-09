@@ -204,6 +204,37 @@ namespace RGIS_Gledalisce.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RGIS_Gledalisce.Models.ZacasnaRezervacija", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("PotekaOb")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Sedez")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TerminId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UporabnikId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Vrsta")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UporabnikId");
+
+                    b.HasIndex("TerminId", "Vrsta", "Sedez")
+                        .IsUnique();
+
+                    b.ToTable("ZacasneRezervacije");
+                });
+
             modelBuilder.Entity("RGIS_Gledalisce.Models.ZasedenSedez", b =>
                 {
                     b.Property<int>("Id")
@@ -232,6 +263,21 @@ namespace RGIS_Gledalisce.Migrations
                     b.HasOne("RGIS_Gledalisce.Models.Predstava", null)
                         .WithMany()
                         .HasForeignKey("PredstavaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RGIS_Gledalisce.Models.ZacasnaRezervacija", b =>
+                {
+                    b.HasOne("RGIS_Gledalisce.Models.Termin", null)
+                        .WithMany()
+                        .HasForeignKey("TerminId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RGIS_Gledalisce.Models.Uporabnik", null)
+                        .WithMany()
+                        .HasForeignKey("UporabnikId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
