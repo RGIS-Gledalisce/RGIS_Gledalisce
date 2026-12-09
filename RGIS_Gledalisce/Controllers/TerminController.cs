@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
+using System.Security.Claims;
 using RGIS_Gledalisce.Data;
 using RGIS_Gledalisce.Models;
 using RGIS_Gledalisce.Zahteve;
@@ -200,6 +201,8 @@ namespace RGIS_Gledalisce.Controllers
                 .Select(z => (z.Vrsta, z.Sedez))
                 .ToHashSet();
 
+            var rezervirani = await RezerviraniSedezi(id, TrenutniUporabnikId());
+
             var nacrt = vrste.Select(v => new
             {
                 Vrsta = v.StevilkaVrste,
@@ -207,7 +210,8 @@ namespace RGIS_Gledalisce.Controllers
                     .Select(s => new
                     {
                         Stevilka = s,
-                        Zaseden = zasedeni.Contains((v.StevilkaVrste, s))
+                        Zaseden = zasedeni.Contains((v.StevilkaVrste, s)),
+                        Rezerviran = rezervirani.Contains((v.StevilkaVrste, s))
                     })
             });
 
@@ -228,57 +232,12 @@ namespace RGIS_Gledalisce.Controllers
                 return NotFound("Termin ne obstaja.");
             }
 
-            if (termin.Zacetek <= DateTime.Now)
+            var (napaka, izbrani) = await PreveriSedeze(
+                termin, vnos, TrenutniUporabnikId());
+
+            if (napaka != null)
             {
-                return BadRequest("Termin je ze potekel.");
-            }
-
-            if (vnos.Sedezi == null || vnos.Sedezi.Count == 0)
-            {
-                return BadRequest("Izberi vsaj en sedez.");
-            }
-
-            var izbrani = vnos.Sedezi
-                .Select(s => (s.Vrsta, s.Sedez))
-                .ToList();
-
-            if (izbrani.Distinct().Count() != izbrani.Count)
-            {
-                return BadRequest("Isti sedez je izbran veckrat.");
-            }
-
-            string dvorana = termin.Dvorana.Trim().ToLower();
-
-            var vrste = await baza.VrsteDvoran
-                .Where(v => v.Dvorana.ToLower() == dvorana)
-                .ToDictionaryAsync(v => v.StevilkaVrste, v => v.SteviloSedezev);
-
-            foreach (var (vrsta, sedez) in izbrani)
-            {
-                if (!vrste.TryGetValue(vrsta, out int steviloSedezev)
-                    || sedez < 1 || sedez > steviloSedezev)
-                {
-                    return BadRequest($"Sedez {sedez} v vrsti {vrsta} ne obstaja.");
-                }
-            }
-
-            var zasedeni = (await baza.ZasedeniSedezi
-                .Where(z => z.TerminId == id)
-                .ToListAsync())
-                .Select(z => (z.Vrsta, z.Sedez))
-                .ToHashSet();
-
-            var zasedeniIzbrani = izbrani
-                .Where(s => zasedeni.Contains(s))
-                .ToList();
-
-            if (zasedeniIzbrani.Count > 0)
-            {
-                return Conflict(new
-                {
-                    Sporocilo = "Nekateri izbrani sedezi so ze zasedeni.",
-                    Sedezi = zasedeniIzbrani.Select(s => new { s.Vrsta, s.Sedez })
-                });
+                return napaka;
             }
 
             return Ok(new
@@ -294,5 +253,245 @@ namespace RGIS_Gledalisce.Controllers
             });
         }
 
+        // 24 Zacasna rezervacija: izbrani sedezi so med nakupom zadrzani
+        // za ZacasnaRezervacija.TrajanjeMinut minut.
+        [Authorize]
+        [HttpPost("{id:int}/rezervacija")]
+        public async Task<IActionResult> ZacasnoRezerviraj(int id, IzbiraSedezevZahteva vnos)
+        {
+            int? uporabnikId = TrenutniUporabnikId();
+
+            if (uporabnikId == null)
+            {
+                return Unauthorized();
+            }
+
+            var termin = await baza.Termini.FindAsync(id);
+
+            if (termin == null)
+            {
+                return NotFound("Termin ne obstaja.");
+            }
+
+            var (napaka, izbrani) = await PreveriSedeze(termin, vnos, uporabnikId);
+
+            if (napaka != null)
+            {
+                return napaka;
+            }
+
+            DateTime zdaj = DateTime.Now;
+
+            // Pocisti potekle rezervacije in prejsnjo rezervacijo uporabnika
+            // za ta termin (nova izbira jo nadomesti).
+            var odstrani = await baza.ZacasneRezervacije
+                .Where(r => r.TerminId == id
+                    && (r.PotekaOb <= zdaj || r.UporabnikId == uporabnikId))
+                .ToListAsync();
+
+            baza.ZacasneRezervacije.RemoveRange(odstrani);
+
+            DateTime potekaOb = zdaj.AddMinutes(ZacasnaRezervacija.TrajanjeMinut);
+
+            foreach (var (vrsta, sedez) in izbrani)
+            {
+                baza.ZacasneRezervacije.Add(new ZacasnaRezervacija
+                {
+                    TerminId = id,
+                    UporabnikId = uporabnikId.Value,
+                    Vrsta = vrsta,
+                    Sedez = sedez,
+                    PotekaOb = potekaOb
+                });
+            }
+
+            try
+            {
+                await baza.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Nekdo drug je iste sedeze rezerviral v istem trenutku.
+                return Conflict("Nekateri izbrani sedezi so bili pravkar rezervirani.");
+            }
+
+            return Ok(new
+            {
+                TerminId = id,
+                PotekaOb = potekaOb,
+                TrajanjeMinut = ZacasnaRezervacija.TrajanjeMinut,
+                SteviloSedezev = izbrani.Count,
+                Sedezi = izbrani
+                    .OrderBy(s => s.Vrsta)
+                    .ThenBy(s => s.Sedez)
+                    .Select(s => new { s.Vrsta, s.Sedez }),
+                Sporocilo = $"Sedezi so rezervirani za {ZacasnaRezervacija.TrajanjeMinut} minut."
+            });
+        }
+
+        [Authorize]
+        [HttpGet("{id:int}/rezervacija")]
+        public async Task<IActionResult> VrniRezervacijo(int id)
+        {
+            int? uporabnikId = TrenutniUporabnikId();
+
+            if (uporabnikId == null)
+            {
+                return Unauthorized();
+            }
+
+            DateTime zdaj = DateTime.Now;
+
+            var rezervacije = await baza.ZacasneRezervacije
+                .Where(r => r.TerminId == id
+                    && r.UporabnikId == uporabnikId
+                    && r.PotekaOb > zdaj)
+                .OrderBy(r => r.Vrsta)
+                .ThenBy(r => r.Sedez)
+                .ToListAsync();
+
+            if (rezervacije.Count == 0)
+            {
+                return NotFound("Za ta termin nimas aktivne rezervacije.");
+            }
+
+            DateTime potekaOb = rezervacije.Min(r => r.PotekaOb);
+
+            return Ok(new
+            {
+                TerminId = id,
+                PotekaOb = potekaOb,
+                PreostaloSekund = (int)Math.Max(0, (potekaOb - zdaj).TotalSeconds),
+                SteviloSedezev = rezervacije.Count,
+                Sedezi = rezervacije.Select(r => new { r.Vrsta, r.Sedez })
+            });
+        }
+
+        [Authorize]
+        [HttpDelete("{id:int}/rezervacija")]
+        public async Task<IActionResult> SprostiRezervacijo(int id)
+        {
+            int? uporabnikId = TrenutniUporabnikId();
+
+            if (uporabnikId == null)
+            {
+                return Unauthorized();
+            }
+
+            var rezervacije = await baza.ZacasneRezervacije
+                .Where(r => r.TerminId == id && r.UporabnikId == uporabnikId)
+                .ToListAsync();
+
+            if (rezervacije.Count == 0)
+            {
+                return NotFound("Za ta termin nimas rezervacije.");
+            }
+
+            baza.ZacasneRezervacije.RemoveRange(rezervacije);
+            await baza.SaveChangesAsync();
+
+            return NoContent();
+        }
+
+        private int? TrenutniUporabnikId()
+        {
+            string? vrednost = User?.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            return int.TryParse(vrednost, out int uporabnikId)
+                ? uporabnikId
+                : null;
+        }
+
+        // Sedezi, ki jih ima drug uporabnik trenutno zacasno rezervirane.
+        private async Task<HashSet<(int Vrsta, int Sedez)>> RezerviraniSedezi(
+            int terminId, int? uporabnikId)
+        {
+            DateTime zdaj = DateTime.Now;
+
+            return (await baza.ZacasneRezervacije
+                .Where(r => r.TerminId == terminId
+                    && r.PotekaOb > zdaj
+                    && r.UporabnikId != uporabnikId)
+                .ToListAsync())
+                .Select(r => (r.Vrsta, r.Sedez))
+                .ToHashSet();
+        }
+
+        // Skupna preverba za izbiro sedezev in zacasno rezervacijo.
+        private async Task<(IActionResult? Napaka, List<(int Vrsta, int Sedez)> Izbrani)>
+            PreveriSedeze(Termin termin, IzbiraSedezevZahteva vnos, int? uporabnikId)
+        {
+            var prazno = new List<(int Vrsta, int Sedez)>();
+
+            if (termin.Zacetek <= DateTime.Now)
+            {
+                return (BadRequest("Termin je ze potekel."), prazno);
+            }
+
+            if (vnos.Sedezi == null || vnos.Sedezi.Count == 0)
+            {
+                return (BadRequest("Izberi vsaj en sedez."), prazno);
+            }
+
+            var izbrani = vnos.Sedezi
+                .Select(s => (s.Vrsta, s.Sedez))
+                .ToList();
+
+            if (izbrani.Distinct().Count() != izbrani.Count)
+            {
+                return (BadRequest("Isti sedez je izbran veckrat."), prazno);
+            }
+
+            string dvorana = termin.Dvorana.Trim().ToLower();
+
+            var vrste = await baza.VrsteDvoran
+                .Where(v => v.Dvorana.ToLower() == dvorana)
+                .ToDictionaryAsync(v => v.StevilkaVrste, v => v.SteviloSedezev);
+
+            foreach (var (vrsta, sedez) in izbrani)
+            {
+                if (!vrste.TryGetValue(vrsta, out int steviloSedezev)
+                    || sedez < 1 || sedez > steviloSedezev)
+                {
+                    return (BadRequest($"Sedez {sedez} v vrsti {vrsta} ne obstaja."), prazno);
+                }
+            }
+
+            var zasedeni = (await baza.ZasedeniSedezi
+                .Where(z => z.TerminId == termin.Id)
+                .ToListAsync())
+                .Select(z => (z.Vrsta, z.Sedez))
+                .ToHashSet();
+
+            var zasedeniIzbrani = izbrani
+                .Where(s => zasedeni.Contains(s))
+                .ToList();
+
+            if (zasedeniIzbrani.Count > 0)
+            {
+                return (Conflict(new
+                {
+                    Sporocilo = "Nekateri izbrani sedezi so ze zasedeni.",
+                    Sedezi = zasedeniIzbrani.Select(s => new { s.Vrsta, s.Sedez })
+                }), prazno);
+            }
+
+            var rezervirani = await RezerviraniSedezi(termin.Id, uporabnikId);
+
+            var rezerviraniIzbrani = izbrani
+                .Where(s => rezervirani.Contains(s))
+                .ToList();
+
+            if (rezerviraniIzbrani.Count > 0)
+            {
+                return (Conflict(new
+                {
+                    Sporocilo = "Nekateri izbrani sedezi so zacasno rezervirani.",
+                    Sedezi = rezerviraniIzbrani.Select(s => new { s.Vrsta, s.Sedez })
+                }), prazno);
+            }
+
+            return (null, izbrani);
+        }
     }
 }

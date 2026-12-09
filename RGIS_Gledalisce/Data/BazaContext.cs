@@ -21,6 +21,8 @@ namespace RGIS_Gledalisce.Data
 
         public DbSet<ZasedenSedez> ZasedeniSedezi { get; set; }
 
+        public DbSet<ZacasnaRezervacija> ZacasneRezervacije { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Uporabnik>()
@@ -44,6 +46,21 @@ namespace RGIS_Gledalisce.Data
                 .HasOne<Termin>()
                 .WithMany()
                 .HasForeignKey(z => z.TerminId);
+
+            // En sedez je lahko na terminu zacasno rezerviran samo enkrat
+            modelBuilder.Entity<ZacasnaRezervacija>()
+                .HasIndex(r => new { r.TerminId, r.Vrsta, r.Sedez })
+                .IsUnique();
+
+            modelBuilder.Entity<ZacasnaRezervacija>()
+                .HasOne<Termin>()
+                .WithMany()
+                .HasForeignKey(r => r.TerminId);
+
+            modelBuilder.Entity<ZacasnaRezervacija>()
+                .HasOne<Uporabnik>()
+                .WithMany()
+                .HasForeignKey(r => r.UporabnikId);
 
             // Postavitev dvoran (razlicno stevilo sedezev po vrstah)
             modelBuilder.Entity<VrstaDvorane>().HasData(
