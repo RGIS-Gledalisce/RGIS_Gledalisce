@@ -12,5 +12,9 @@ namespace RGIS_Gledalisce.Models
         public DateTime Zacetek { get; set; }
 
         public string Dvorana { get; set; } = "";
+
+        public int Kapaciteta { get; set; } = 100;
+
+        public int ProdaneKarte { get; set; } = 0;
     }
 }

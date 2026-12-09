@@ -63,7 +63,13 @@ namespace RGIS_Gledalisce.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Kapaciteta")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("PredstavaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ProdaneKarte")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("Zacetek")
