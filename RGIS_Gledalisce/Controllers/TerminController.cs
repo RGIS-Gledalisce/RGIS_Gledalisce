@@ -172,5 +172,52 @@ namespace RGIS_Gledalisce.Controllers
 
             return Ok(novTermin);
         }
+        [HttpGet("{id:int}/dvorana")]
+        public async Task<IActionResult> PrikaziDvorano(int id)
+        {
+            var termin = await baza.Termini.FindAsync(id);
+
+            if (termin == null)
+            {
+                return NotFound("Termin ne obstaja.");
+            }
+
+            string dvorana = termin.Dvorana.Trim().ToLower();
+
+            var vrste = await baza.VrsteDvoran
+                .Where(v => v.Dvorana.ToLower() == dvorana)
+                .OrderBy(v => v.StevilkaVrste)
+                .ToListAsync();
+
+            if (vrste.Count == 0)
+            {
+                return NotFound("Postavitev dvorane ne obstaja.");
+            }
+
+            var zasedeni = (await baza.ZasedeniSedezi
+                .Where(z => z.TerminId == id)
+                .ToListAsync())
+                .Select(z => (z.Vrsta, z.Sedez))
+                .ToHashSet();
+
+            var nacrt = vrste.Select(v => new
+            {
+                Vrsta = v.StevilkaVrste,
+                Sedezi = Enumerable.Range(1, v.SteviloSedezev)
+                    .Select(s => new
+                    {
+                        Stevilka = s,
+                        Zaseden = zasedeni.Contains((v.StevilkaVrste, s))
+                    })
+            });
+
+            return Ok(new
+            {
+                TerminId = termin.Id,
+                termin.Dvorana,
+                Vrste = nacrt
+            });
+        }
+       
     }
 }
