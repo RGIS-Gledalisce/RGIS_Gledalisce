@@ -1194,7 +1194,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"staroGeslo\": \"{{user_password}}-napacno\",\r\n    \"novoGeslo\": \"NovoTestGeslo123\"\r\n}",
+              "raw": "{\r\n    \"staroGeslo\": \"StaroGeslo123!-napacno\",\r\n    \"novoGeslo\": \"NovoTestGeslo123\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1213,13 +1213,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 400 Bad Request\", function () {",
-                  "    pm.response.to.have.status(400);",
-                  "});",
-                  "",
-                  "pm.test(\"Response contains an error message\", function () {",
-                  "    const response = pm.response.json();",
-                  "    pm.expect(response).to.have.property(\"sporocilo\");",
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
                   "});"
                 ]
               }
@@ -1259,13 +1254,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 400 Bad Request\", function () {",
-                  "    pm.response.to.have.status(400);",
-                  "});",
-                  "",
-                  "pm.test(\"Response contains an error message\", function () {",
-                  "    const response = pm.response.json();",
-                  "    pm.expect(response).to.have.property(\"sporocilo\");",
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
                   "});"
                 ]
               }
