@@ -1376,7 +1376,607 @@
           "response": []
         }
       ]
-    }
+    },
+{
+    "name":  "Upravljanje uporabnikov",
+    "item":  [
+                 {
+                     "name":  "POST - Prijava administratorja za upravljanje",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\"Prijava administratorja je uspesna\", function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "    pm.expect(pm.response.json().vloga).to.eql(\"Administrator\");",
+                                                                   "});"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\r\n    \"email\": \"admin@example.com\",\r\n    \"geslo\": \"{{admin_password}}\"\r\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/prijava",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "prijava"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "GET - Seznam vseh uporabnikov",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\"Administrator vidi seznam uporabnikov\", function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "",
+                                                                   "    const uporabniki = pm.response.json();",
+                                                                   "",
+                                                                   "    pm.expect(uporabniki).to.be.an(\"array\");",
+                                                                   "    pm.expect(uporabniki.some(u =\u003e u.email === \"test@example.com\")).to.eql(true);",
+                                                                   "    pm.expect(uporabniki.some(u =\u003e u.email === \"admin@example.com\")).to.eql(true);",
+                                                                   "",
+                                                                   "    uporabniki.forEach(u =\u003e {",
+                                                                   "        pm.expect(u).to.not.have.property(\"gesloHash\");",
+                                                                   "    });",
+                                                                   "});"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/uporabnik",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "uporabnik"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "POST - Registracija uporabnika za deaktivacijo",
+                     "event":  [
+                                   {
+                                       "listen":  "prerequest",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.collectionVariables.set(\"deaktivacija_email\", \"deaktivacija\" + Date.now() + \"@example.com\");"
+                                                               ]
+                                                  }
+                                   },
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\"Registracija testnega uporabnika je uspesna\", function () {",
+                                                                   "    pm.response.to.have.status(201);",
+                                                                   "",
+                                                                   "    const uporabnik = pm.response.json();",
+                                                                   "",
+                                                                   "    pm.expect(uporabnik.id).to.be.a(\"number\");",
+                                                                   "    pm.collectionVariables.set(\"deaktivacija_id\", uporabnik.id);",
+                                                                   "});"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\r\n    \"ime\": \"Test\",\r\n    \"priimek\": \"Deaktivacija\",\r\n    \"email\": \"{{deaktivacija_email}}\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/registracija",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "registracija"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "GET - Podatki posameznega uporabnika",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\"Administrator vidi podatke uporabnika\", function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "",
+                                                                   "    const uporabnik = pm.response.json();",
+                                                                   "",
+                                                                   "    pm.expect(uporabnik.id).to.eql(Number(pm.collectionVariables.get(\"deaktivacija_id\")));",
+                                                                   "    pm.expect(uporabnik.email).to.eql(pm.collectionVariables.get(\"deaktivacija_email\"));",
+                                                                   "    pm.expect(uporabnik.aktiven).to.eql(true);",
+                                                                   "    pm.expect(uporabnik).to.not.have.property(\"gesloHash\");",
+                                                                   "});"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/uporabnik/{{deaktivacija_id}}",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "uporabnik",
+                                                              "{{deaktivacija_id}}"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "PUT - Deaktivacija uporabnika brez potrditve",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\"Deaktivacija brez potrditve ni dovoljena\", function () {",
+                                                                   "    pm.response.to.have.status(400);",
+                                                                   "",
+                                                                   "    pm.expect(pm.response.json().sporocilo)",
+                                                                   "        .to.eql(\"Potrdite deaktivacijo uporabnika.\");",
+                                                                   "});"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "PUT",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/uporabnik/{{deaktivacija_id}}/deaktiviraj",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "uporabnik",
+                                                              "{{deaktivacija_id}}",
+                                                              "deaktiviraj"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "PUT - Deaktivacija uporabnika s potrditvijo",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\"Administrator uspesno deaktivira uporabnika\", function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "",
+                                                                   "    pm.expect(pm.response.json().sporocilo)",
+                                                                   "        .to.eql(\"Uporabnik je uspesno deaktiviran.\");",
+                                                                   "});"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "PUT",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/uporabnik/{{deaktivacija_id}}/deaktiviraj?potrditev=true",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "uporabnik",
+                                                              "{{deaktivacija_id}}",
+                                                              "deaktiviraj"
+                                                          ],
+                                                 "query":  [
+                                                               {
+                                                                   "key":  "potrditev",
+                                                                   "value":  "true"
+                                                               }
+                                                           ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "GET - Preverjanje deaktiviranega uporabnika",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\"Uporabniski racun je deaktiviran\", function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "",
+                                                                   "    const uporabnik = pm.response.json();",
+                                                                   "",
+                                                                   "    pm.expect(uporabnik.id).to.eql(Number(pm.collectionVariables.get(\"deaktivacija_id\")));",
+                                                                   "    pm.expect(uporabnik.aktiven).to.eql(false);",
+                                                                   "});"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/uporabnik/{{deaktivacija_id}}",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "uporabnik",
+                                                              "{{deaktivacija_id}}"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "POST - Odjava administratorja",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\"Odjava administratorja je uspesna\", function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "});"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/prijava/odjava",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "prijava",
+                                                              "odjava"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "POST - Prijava deaktiviranega uporabnika",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\"Deaktiviran uporabnik se ne more prijaviti\", function () {",
+                                                                   "    pm.response.to.have.status(401);",
+                                                                   "",
+                                                                   "    pm.expect(pm.response.json().sporocilo)",
+                                                                   "        .to.eql(\"Uporabniski racun je deaktiviran.\");",
+                                                                   "});"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\r\n    \"email\": \"{{deaktivacija_email}}\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/prijava",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "prijava"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "POST - Prijava navadnega uporabnika za preverjanje pravic",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\"Prijava navadnega uporabnika je uspesna\", function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "    pm.expect(pm.response.json().vloga).to.eql(\"Uporabnik\");",
+                                                                   "});"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "{\r\n    \"email\": \"test@example.com\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/prijava",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "prijava"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "GET - Seznam uporabnikov brez administratorskih pravic",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\"Navaden uporabnik nima dostopa do seznama uporabnikov\", function () {",
+                                                                   "    pm.response.to.have.status(403);",
+                                                                   "});"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/uporabnik",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "uporabnik"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "PUT - Deaktivacija brez administratorskih pravic",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\"Navaden uporabnik ne more deaktivirati uporabnikov\", function () {",
+                                                                   "    pm.response.to.have.status(403);",
+                                                                   "});"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "PUT",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/uporabnik/{{deaktivacija_id}}/deaktiviraj?potrditev=true",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "uporabnik",
+                                                              "{{deaktivacija_id}}",
+                                                              "deaktiviraj"
+                                                          ],
+                                                 "query":  [
+                                                               {
+                                                                   "key":  "potrditev",
+                                                                   "value":  "true"
+                                                               }
+                                                           ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "POST - Odjava navadnega uporabnika",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\"Odjava navadnega uporabnika je uspesna\", function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "});"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/prijava/odjava",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "prijava",
+                                                              "odjava"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "GET - Seznam uporabnikov brez prijave",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "pm.test(\"Neprijavljen uporabnik nima dostopa\", function () {",
+                                                                   "    pm.response.to.have.status(401);",
+                                                                   "});"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "{{base_url}}/api/uporabnik",
+                                                 "host":  [
+                                                              "{{base_url}}"
+                                                          ],
+                                                 "path":  [
+                                                              "api",
+                                                              "uporabnik"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 }
+             ]
+}
   ],
   "variable": [
     {

@@ -33,6 +33,10 @@ namespace RGIS_Gledalisce.Data
                 .Property(u => u.Vloga)
                 .HasDefaultValue("Uporabnik");
 
+            modelBuilder.Entity<Uporabnik>()
+                .Property(u => u.Aktiven)
+                .HasDefaultValue(true);
+
             modelBuilder.Entity<Termin>()
                 .HasOne<Predstava>()
                 .WithMany()
