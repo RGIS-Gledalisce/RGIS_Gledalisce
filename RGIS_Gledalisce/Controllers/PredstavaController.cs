@@ -117,5 +117,22 @@ namespace RGIS_Gledalisce.Controllers
 
             return Ok(predstava);
         }
+
+        [HttpGet("isci-zanr/{zanr?}")]
+        public async Task<ActionResult> IsciPoZanru([FromRoute] string? zanr) 
+        {
+            var predstave = await baza.Predstave.ToListAsync();
+
+            if (zanr == null || zanr == "")
+            {
+                return Ok(predstave.ToList());
+            }
+
+            var najdene = predstave
+                .Where(p => p.Zanr.Equals(zanr.Trim(), StringComparison.OrdinalIgnoreCase))
+                .ToList();
+          
+            return Ok(najdene);
+        }
     }
 }

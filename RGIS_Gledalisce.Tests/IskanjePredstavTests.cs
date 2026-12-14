@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using RGIS_Gledalisce.Controllers;
 using RGIS_Gledalisce.Data;
 using RGIS_Gledalisce.Models;
+using RGIS_Gledalisce.Zahteve;
 
 namespace RGIS_Gledalisce.Tests
 {
@@ -75,6 +76,68 @@ namespace RGIS_Gledalisce.Tests
                 .GetValue(odgovor.Value);
 
             Assert.AreEqual("Ni najdenih predstav.", sporocilo);
+        }
+
+        [TestMethod]
+        public async Task Test_FiltriranjePredstavPoZanru()
+        {
+            var options = new DbContextOptionsBuilder<BazaContext>()
+                 .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                 .Options;
+
+            using var baza = new BazaContext(options);
+
+            var controller = new PredstavaController(baza);
+
+            var zahteva = new PredstavaZahteva
+            {
+                Ime = "Odiseja",
+                Opis = "V predstavi se dogaja to pa to, pa neki neki",
+                Zanr = "Zgodovinski",
+                Reziser = "Jakob Malik",
+                Dolzina = 154,
+                Zacetek = new DateTime(2015, 12, 31, 5, 10, 20)   // year, month, day, hour, min, seconds
+            };
+
+            await controller.DodajPredstavo(zahteva);
+
+            var rezultat = await controller.IsciPoZanru("Zgodovinski");
+            var odgovor = (OkObjectResult)rezultat;
+            var predstave = (List<Predstava>)odgovor.Value!;
+
+            Assert.AreEqual(1, predstave.Count);
+        }
+
+        [TestMethod]
+        public async Task Test_FiltriranjePredstavPoZanru_BrezVnosa()
+        {
+            var options = new DbContextOptionsBuilder<BazaContext>()
+                 .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                 .Options;
+
+            using var baza = new BazaContext(options);
+
+            var controller = new PredstavaController(baza);
+
+            var zahteva = new PredstavaZahteva
+            {
+                Ime = "Odiseja",
+                Opis = "V predstavi se dogaja to pa to, pa neki neki",
+                Zanr = "Zgodovinski",
+                Reziser = "Jakob Malik",
+                Dolzina = 154,
+                Zacetek = new DateTime(2015, 12, 31, 5, 10, 20)   // year, month, day, hour, min, seconds
+            };
+
+            await controller.DodajPredstavo(zahteva);
+            await controller.DodajPredstavo(zahteva);
+            await controller.DodajPredstavo(zahteva);
+
+            var rezultat = await controller.IsciPoZanru(null);
+            var odgovor = (OkObjectResult)rezultat;
+            var predstave = (List<Predstava>)odgovor.Value!;
+
+            Assert.AreEqual(baza.Predstave.Count(), predstave.Count);
         }
     }
 }

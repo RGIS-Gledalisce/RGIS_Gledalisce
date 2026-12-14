@@ -1307,6 +1307,75 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Filtriranje po Zanru",
+      "item": [
+        {
+          "name": "Filtriranje po Zanru - zanr je podan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {},
+            "url": {
+              "raw": "{{base_url}}/api/predstava/isci-zanr/akcija",
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava", "isci-zanr"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 Ok\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filtriranje po Zanru - zanr ni podan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {},
+            "url": {
+              "raw": "{{base_url}}/api/predstava/isci-zanr/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava", "isci-zanr"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 Ok\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
