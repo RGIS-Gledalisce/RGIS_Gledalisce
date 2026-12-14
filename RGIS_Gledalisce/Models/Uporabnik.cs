@@ -13,5 +13,7 @@
         public string GesloHash { get; set; } = string.Empty;
 
         public string Vloga { get; set; } = "Uporabnik";
+
+        public bool Aktiven { get; set; } = true;
     }
 }

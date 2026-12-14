@@ -48,6 +48,10 @@ namespace RGIS_Gledalisce.Controllers
                 return Unauthorized(new { sporocilo = "Napačna e-pošta ali geslo." });
             }
 
+            if (!uporabnik.Aktiven)
+            {
+                return Unauthorized(new { sporocilo = "Uporabniski racun je deaktiviran." });
+            }
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, uporabnik.Id.ToString()),
