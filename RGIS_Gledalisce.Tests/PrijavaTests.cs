@@ -301,6 +301,10 @@ namespace RGIS_Gledalisce.Tests
                 using var janezClient = factory.CreateClient(options);
                 using var majaClient = factory.CreateClient(options);
 
+                const string potProfila = "/api/prijava/profil";
+                using var brezPrijave = await janezClient.GetAsync(potProfila);
+                Assert.AreEqual(HttpStatusCode.Unauthorized, brezPrijave.StatusCode);
+
                 using var prijavaJaneza = await janezClient.PostAsJsonAsync(
                     "/api/prijava", new { janez.Email, Geslo = geslo });
                 using var prijavaMaje = await majaClient.PostAsJsonAsync(
@@ -308,9 +312,11 @@ namespace RGIS_Gledalisce.Tests
                 Assert.AreEqual(HttpStatusCode.OK, prijavaJaneza.StatusCode);
                 Assert.AreEqual(HttpStatusCode.OK, prijavaMaje.StatusCode);
 
-                const string potProfila = "/api/prijava/profil";
-                using var profilJaneza = await janezClient.GetAsync($"{potProfila}?id={maja.Id}");
-                using var profilMaje = await majaClient.GetAsync($"{potProfila}?id={janez.Id}");
+                using var tujiProfil = await janezClient.GetAsync($"{potProfila}?id={maja.Id}");
+                Assert.AreEqual(HttpStatusCode.Forbidden, tujiProfil.StatusCode);
+
+                using var profilJaneza = await janezClient.GetAsync(potProfila);
+                using var profilMaje = await majaClient.GetAsync($"{potProfila}?id={maja.Id}");
                 Assert.AreEqual(HttpStatusCode.OK, profilJaneza.StatusCode);
                 Assert.AreEqual(HttpStatusCode.OK, profilMaje.StatusCode);
                 PreveriProfil(await profilJaneza.Content.ReadFromJsonAsync<JsonElement>(), janez);
@@ -324,6 +330,7 @@ namespace RGIS_Gledalisce.Tests
 
         private static void PreveriProfil(JsonElement profil, Uporabnik uporabnik)
         {
+            Assert.IsFalse(profil.TryGetProperty("gesloHash", out _));
             Assert.AreEqual(uporabnik.Id.ToString(), profil.GetProperty("id").GetString());
             Assert.AreEqual(uporabnik.Ime, profil.GetProperty("ime").GetString());
             Assert.AreEqual(uporabnik.Priimek, profil.GetProperty("priimek").GetString());
