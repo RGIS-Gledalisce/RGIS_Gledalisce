@@ -348,6 +348,8 @@
               "    pm.expect(profil.priimek).to.eql(uporabnik.priimek);",
               "    pm.expect(profil.email).to.eql(\"test@example.com\");",
               "    pm.expect(profil.vloga).to.eql(\"Uporabnik\");",
+              "    pm.expect(profil).not.to.have.property(\"gesloHash\");",
+              "    pm.collectionVariables.set(\"drug_id\", uporabnik.id + 1);",
               "});"
             ]
           }
@@ -361,6 +363,28 @@
           "host": ["{{base_url}}"],
           "path": ["api", "prijava", "profil"]
         }
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Dostop do tujega profila",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Dostop do tujega profila je zavrnjen\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});",
+              "pm.collectionVariables.unset(\"drug_id\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/prijava/profil?id={{drug_id}}"
       },
       "response": []
     },

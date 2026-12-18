@@ -82,11 +82,16 @@ namespace RGIS_Gledalisce.Controllers
 
         [Authorize]
         [HttpGet("profil")]
-        public async Task<IActionResult> Profil()
+        public async Task<IActionResult> Profil([FromQuery(Name = "id")] int? zahtevaniId = null)
         {
             if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int id) || id <= 0)
             {
                 return Unauthorized();
+            }
+
+            if (zahtevaniId.HasValue && zahtevaniId.Value != id)
+            {
+                return Forbid();
             }
 
             var uporabnik = await _baza.Uporabniki.AsNoTracking()
