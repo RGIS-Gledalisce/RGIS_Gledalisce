@@ -74,6 +74,7 @@ namespace RGIS_Gledalisce.Controllers
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, uporabnik.Id.ToString()),
+                new Claim("verzijaGesla", uporabnik.VerzijaGesla()),
                 new Claim(ClaimTypes.Name, uporabnik.Ime),
                 new Claim(ClaimTypes.Email, uporabnik.Email),
                 new Claim(ClaimTypes.Role, uporabnik.Vloga)

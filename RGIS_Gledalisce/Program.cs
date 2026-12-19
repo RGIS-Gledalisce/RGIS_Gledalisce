@@ -4,6 +4,7 @@ using RGIS_Gledalisce.Data;
 using RGIS_Gledalisce.Models;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
+using RGIS_Gledalisce.Utils;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,19 +15,26 @@ builder.Services.AddDbContext<BazaContext>(options =>
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<TestniPredal>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
         options.Events.OnValidatePrincipal = async context =>
         {
-            var id = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+            var principal = context.Principal!;
+            var id = principal.FindFirstValue(ClaimTypes.NameIdentifier);
 
             var baza = context.HttpContext.RequestServices
                 .GetRequiredService<BazaContext>();
 
-            if (!int.TryParse(id, out int uporabnikId) ||
-                !await baza.Uporabniki.AnyAsync(u => u.Id == uporabnikId && u.Aktiven))
+            int.TryParse(id, out int uporabnikId);
+            var uporabnik = await baza.Uporabniki.AsNoTracking()
+                .SingleOrDefaultAsync(u => u.Id == uporabnikId && u.Aktiven);
+
+            if (uporabnik == null || principal.FindFirstValue("verzijaGesla") != uporabnik.VerzijaGesla())
             {
                 context.RejectPrincipal();
 
@@ -60,6 +68,20 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    var kljuc = app.Configuration["TestniPredalKljuc"];
+    if (!string.IsNullOrWhiteSpace(kljuc))
+    {
+        app.MapGet("/api/testni-predal", (HttpContext http, string email, TestniPredal predal) =>
+        {
+            http.Response.Headers.CacheControl = "no-store";
+            if (http.Request.Headers["X-Testni-Kljuc"] != kljuc)
+            {
+                return Results.Unauthorized();
+            }
+
+            return Results.Ok(new { koda = predal.Preberi(email.Trim().ToLowerInvariant()) });
+        });
+    }
 }
 
 app.UseHttpsRedirection();

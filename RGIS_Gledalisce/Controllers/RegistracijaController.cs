@@ -1,13 +1,10 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using RGIS_Gledalisce.Data;
 using RGIS_Gledalisce.Models;
-using RGIS_Gledalisce.Zahteve;
 
 namespace RGIS_Gledalisce.Controllers
 {
@@ -89,51 +86,6 @@ namespace RGIS_Gledalisce.Controllers
                 uporabnik.Email,
                 Sporocilo = "Registracija uspesna."
             });
-        }
-
-        [Authorize]
-        [HttpPost("ponastavi-geslo")]
-        public async Task<IActionResult> PonastavitevGesla([FromBody] PonastaviGesloZahteva zahteva)
-        {
-            // 1. Preverimo za prazna polja
-            if (string.IsNullOrWhiteSpace(zahteva.StaroGeslo) || string.IsNullOrWhiteSpace(zahteva.NovoGeslo))
-            {
-                return BadRequest("Staro in novo geslo sta obvezna.");
-            }
-
-            // 2. Dobimo uporabnika iz poškotkov
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (userId == null)
-            {
-                return Unauthorized();
-            }
-
-            // 3. Najdemo uporabnika va bazi
-            var uporabnik = await baza.Uporabniki.FirstOrDefaultAsync(u => u.Id.ToString() == userId);
-
-            if (uporabnik == null)
-            {
-                return NotFound("Uporabnik ni bil najden.");
-            }
-            
-            var hasher = new PasswordHasher<Uporabnik>();
-
-            // 4. Preverimo staro geslo
-            var preverjanje = hasher.VerifyHashedPassword(uporabnik, uporabnik.GesloHash, zahteva.StaroGeslo);
-
-            if (preverjanje == PasswordVerificationResult.Failed)
-            {
-                return BadRequest("Staro geslo ni pravilno.");
-            }
-
-            // 5. Šifriramo novo geslo
-            uporabnik.GesloHash = hasher.HashPassword(uporabnik, zahteva.NovoGeslo);
-
-            // 6. Shranimo novo geslo
-            await baza.SaveChangesAsync();
-
-            return Ok("Geslo je bilo uspešno spremenjeno.");
         }
     }
 }

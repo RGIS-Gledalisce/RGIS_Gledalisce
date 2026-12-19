@@ -1631,119 +1631,167 @@
       "name": "Ponastavitev gesla",
       "item": [
         {
-          "name": "Ponastavitev gesla - napacno staro geslo",
+          "name": "Registracija za ponastavitev",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"reset_email\", \"reset-\" + pm.variables.replaceIn(\"{{$guid}}\") + \"@example.com\");",
+                  "pm.variables.set(\"reset_staro\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "pm.variables.set(\"reset_novo\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Registracija za ponastavitev (201)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"staroGeslo\": \"StaroGeslo123!-napacno\",\r\n    \"novoGeslo\": \"NovoTestGeslo123\"\r\n}",
+              "raw": "{\"ime\":\"Ana\",\"priimek\":\"Test\",\"email\":\"{{reset_email}}\",\"geslo\":\"{{reset_staro}}\"}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "url": {
-              "raw": "{{base_url}}/api/registracija/ponastavi-geslo",
-              "host": ["{{base_url}}"],
-              "path": ["api", "registracija", "ponastavi-geslo"]
-            }
+            "url": "{{base_url}}/api/registracija"
           },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Neveljaven naslov",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 400 Bad Request\", function () {",
+                  "pm.test(\"Neveljaven naslov (400)\", function () {",
                   "    pm.response.to.have.status(400);",
                   "});"
                 ]
               }
             }
           ],
-          "response": []
-        },
-
-        {
-          "name": "Ponastavitev gesla - prazna polja",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"staroGeslo\": \"\",\r\n    \"novoGeslo\": \"NovoGeslo123!\"\r\n}",
+              "raw": "{\"email\":\"napaka\"}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "url": {
-              "raw": "{{base_url}}/api/registracija/ponastavi-geslo",
-              "host": ["{{base_url}}"],
-              "path": ["api", "registracija", "ponastavi-geslo"]
-            }
+            "url": "{{base_url}}/api/registracija/pozabljeno-geslo"
           },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Neznan naslov",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 400 Bad Request\", function () {",
-                  "    pm.response.to.have.status(400);",
+                  "pm.test(\"Neznan naslov (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.variables.set(\"reset_odgovor\", pm.response.json().sporocilo);",
                   "});"
                 ]
               }
             }
           ],
-          "response": []
-        },
-        {
-          "name": "Ponastavitev gesla - neprijavljen uporabnik",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"staroGeslo\": \"StaroGeslo123!\",\r\n    \"novoGeslo\": \"NovoGeslo123!\"\r\n}",
+              "raw": "{\"email\":\"neznan@example.com\"}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "url": {
-              "raw": "{{base_url}}/api/registracija/ponastavi-geslo",
-              "host": ["{{base_url}}"],
-              "path": ["api", "registracija", "ponastavi-geslo"]
-            }
+            "url": "{{base_url}}/api/registracija/pozabljeno-geslo"
           },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Zahteva brez prijave",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
-                  "    pm.response.to.have.status(401);",
+                  "pm.test(\"Zahteva brez prijave (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().sporocilo).to.eql(pm.variables.get(\"reset_odgovor\"));",
+                  "    pm.expect(pm.response.json()).not.to.have.property(\"koda\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{reset_email}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/registracija/pozabljeno-geslo"
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Testni predal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testni predal (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().koda).to.match(/^[0-9]{6}$/);",
+                  "    pm.variables.set(\"reset_koda\", pm.response.json().koda);",
                   "});"
                 ]
               }
@@ -1752,7 +1800,222 @@
           "protocolProfileBehavior": {
             "disableCookies": true
           },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Testni-Kljuc",
+                "value": "{{predal_kljuc}}"
+              }
+            ],
+            "url": "{{base_url}}/api/testni-predal?email={{reset_email}}"
+          },
           "response": []
+        },
+        {
+          "name": "Napacna koda",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Napacna koda (400)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{reset_email}}\",\"koda\":\"000000\",\"novoGeslo\":\"{{reset_novo}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/registracija/ponastavi-geslo"
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Prekratko geslo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Prekratko geslo (400)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{reset_email}}\",\"koda\":\"{{reset_koda}}\",\"novoGeslo\":\"123\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/registracija/ponastavi-geslo"
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Ponastavitev gesla brez starega gesla",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ponastavitev gesla brez starega gesla (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{reset_email}}\",\"koda\":\"{{reset_koda}}\",\"novoGeslo\":\"{{reset_novo}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/registracija/ponastavi-geslo"
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Ponovna uporaba kode",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ponovna uporaba kode (400)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{reset_email}}\",\"koda\":\"{{reset_koda}}\",\"novoGeslo\":\"{{reset_staro}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/registracija/ponastavi-geslo"
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Prijava s starim geslom",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Prijava s starim geslom (401)\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{reset_email}}\",\"geslo\":\"{{reset_staro}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/prijava"
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Prijava z novim geslom",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Prijava z novim geslom (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().email).to.eql(pm.variables.get(\"reset_email\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{reset_email}}\",\"geslo\":\"{{reset_novo}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/prijava"
+          },
+          "response": [],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
         }
       ]
     },

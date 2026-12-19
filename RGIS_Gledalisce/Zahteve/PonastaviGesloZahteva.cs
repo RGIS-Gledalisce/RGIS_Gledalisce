@@ -2,11 +2,18 @@
 
 namespace RGIS_Gledalisce.Zahteve
 {
-    public class PonastaviGesloZahteva
+    public class PozabljenoGesloZahteva
     {
-        [Required]
-        public string StaroGeslo { get; set; } = "";
-        [Required]
+        [Required, EmailAddress]
+        public string Email { get; set; } = "";
+    }
+
+    public class PonastaviGesloZahteva : PozabljenoGesloZahteva
+    {
+        [Required, RegularExpression("[0-9]{6}")]
+        public string Koda { get; set; } = "";
+
+        [Required, MinLength(8)]
         public string NovoGeslo { get; set; } = "";
     }
 }
