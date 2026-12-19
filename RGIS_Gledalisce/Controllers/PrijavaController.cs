@@ -7,6 +7,9 @@ using Microsoft.AspNetCore.Mvc;
 using RGIS_Gledalisce.Data;
 using RGIS_Gledalisce.Models;
 using Microsoft.AspNetCore.Authorization;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.Data.Sqlite;
+using RGIS_Gledalisce.Zahteve;
 
 namespace RGIS_Gledalisce.Controllers
 {
@@ -52,6 +55,22 @@ namespace RGIS_Gledalisce.Controllers
             {
                 return Unauthorized(new { sporocilo = "Uporabniski racun je deaktiviran." });
             }
+
+            await NastaviPrijavniPiskotek(uporabnik);
+
+            return Ok(new
+            {
+                sporocilo = "Prijava je uspešna.",
+                uporabnik.Id,
+                uporabnik.Ime,
+                uporabnik.Priimek,
+                uporabnik.Email,
+                uporabnik.Vloga
+            });
+        }
+
+        private async Task NastaviPrijavniPiskotek(Uporabnik uporabnik)
+        {
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, uporabnik.Id.ToString()),
@@ -68,16 +87,6 @@ namespace RGIS_Gledalisce.Controllers
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 principal);
-
-            return Ok(new
-            {
-                sporocilo = "Prijava je uspešna.",
-                uporabnik.Id,
-                uporabnik.Ime,
-                uporabnik.Priimek,
-                uporabnik.Email,
-                uporabnik.Vloga
-            });
         }
 
         [Authorize]
@@ -111,6 +120,59 @@ namespace RGIS_Gledalisce.Controllers
                 email = uporabnik.Email,
                 vloga = uporabnik.Vloga
             });
+        }
+
+        [Authorize]
+        [HttpPut("profil")]
+        public async Task<IActionResult> UrediProfil([FromBody] UrediProfilZahteva zahteva)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int id) || id <= 0)
+            {
+                return Unauthorized();
+            }
+
+            if (string.IsNullOrWhiteSpace(zahteva.Ime) ||
+                string.IsNullOrWhiteSpace(zahteva.Priimek) ||
+                string.IsNullOrWhiteSpace(zahteva.Email))
+            {
+                return BadRequest(new { sporocilo = "Vsa polja so obvezna." });
+            }
+
+            string email = zahteva.Email.Trim().ToLowerInvariant();
+            if (!new EmailAddressAttribute().IsValid(email))
+            {
+                return BadRequest(new { sporocilo = "E-poštni naslov ni veljaven." });
+            }
+
+            var uporabnik = await _baza.Uporabniki.FirstOrDefaultAsync(u => u.Id == id);
+            if (uporabnik == null)
+            {
+                return NotFound();
+            }
+
+            const string zasedenEmail = "E-poštni naslov je že zaseden.";
+            if (await _baza.Uporabniki.AnyAsync(u => u.Email == email && u.Id != id))
+            {
+                return Conflict(new { sporocilo = zasedenEmail });
+            }
+
+            uporabnik.Ime = zahteva.Ime.Trim();
+            uporabnik.Priimek = zahteva.Priimek.Trim();
+            uporabnik.Email = email;
+
+            try
+            {
+                await _baza.SaveChangesAsync();
+            }
+            // Med preverjanjem in shranjevanjem lahko naslov zasede drug uporabnik.
+            catch (DbUpdateException napaka) when (
+                napaka.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
+            {
+                return Conflict(new { sporocilo = zasedenEmail });
+            }
+
+            await NastaviPrijavniPiskotek(uporabnik);
+            return Ok(new { sporocilo = "Profil je uspešno posodobljen." });
         }
 
         [Authorize]

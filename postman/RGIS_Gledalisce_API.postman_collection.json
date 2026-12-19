@@ -210,6 +210,39 @@
       "response": []
     },
     {
+      "name": "PUT - Urejanje profila brez prijave",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Urejanje profila brez prijave (401)\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "PUT",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"ime\":\"Eva\",\"priimek\":\"Kralj\",\"email\":\"eva14@example.com\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/prijava/profil"
+      },
+      "response": []
+    },
+    {
       "name": "POST - Prijava uporabnika",
       "event": [
         {
@@ -385,6 +418,156 @@
       "request": {
         "method": "GET",
         "url": "{{base_url}}/api/prijava/profil?id={{drug_id}}"
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Urejanje profila",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Urejanje profila (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const prvotni = JSON.parse(pm.collectionVariables.get(\"prijavljeni_profil\"));",
+              "pm.collectionVariables.set(\"prvotno_ime\", prvotni.ime);",
+              "pm.collectionVariables.set(\"prvotni_priimek\", prvotni.priimek);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"ime\":\"Eva\",\"priimek\":\"Kralj\",\"email\":\"eva14@example.com\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/prijava/profil"
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Urejanje profila z neveljavnim naslovom",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Urejanje profila z neveljavnim naslovom (400)\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"ime\":\"Ana\",\"priimek\":\"Novak\",\"email\":\"napacen\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/prijava/profil"
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Urejanje profila z zasedenim naslovom",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Urejanje profila z zasedenim naslovom (409)\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"ime\":\"Ana\",\"priimek\":\"Novak\",\"email\":\"admin@example.com\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/prijava/profil"
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Profil po urejanju",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Profil po urejanju (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const profil = pm.response.json();",
+              "    pm.expect(profil.ime).to.eql(\"Eva\");",
+              "    pm.expect(profil.priimek).to.eql(\"Kralj\");",
+              "    pm.expect(profil.email).to.eql(\"eva14@example.com\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/prijava/profil"
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Povrnitev testnega profila",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Povrnitev testnega profila (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.collectionVariables.unset(\"prvotno_ime\");",
+              "pm.collectionVariables.unset(\"prvotni_priimek\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"ime\":\"{{prvotno_ime}}\",\"priimek\":\"{{prvotni_priimek}}\",\"email\":\"test@example.com\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/prijava/profil"
       },
       "response": []
     },

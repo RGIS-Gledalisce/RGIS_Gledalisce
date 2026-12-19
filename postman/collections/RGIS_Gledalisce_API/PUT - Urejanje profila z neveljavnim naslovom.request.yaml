@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava/profil"
+method: PUT
+body:
+  type: json
+  content: '{"ime":"Ana","priimek":"Novak","email":"napacen"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Urejanje profila z neveljavnim naslovom (400)", function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 11600
