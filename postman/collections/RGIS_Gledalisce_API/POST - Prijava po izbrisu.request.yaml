@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava"
+method: POST
+body:
+  type: json
+  content: '{"email":"{{izbris_email}}","geslo":"{{izbris_geslo}}"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Prijava po izbrisu (401)", function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 13900
