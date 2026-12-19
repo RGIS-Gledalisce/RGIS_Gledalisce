@@ -119,7 +119,7 @@ namespace RGIS_Gledalisce.Controllers
         }
 
         [HttpGet("isci-zanr/{zanr?}")]
-        public async Task<ActionResult> IsciPoZanru([FromRoute] string? zanr) 
+        public async Task<ActionResult> IsciPoZanru([FromRoute] string? zanr)
         {
             var predstave = await baza.Predstave.ToListAsync();
 
@@ -131,8 +131,43 @@ namespace RGIS_Gledalisce.Controllers
             var najdene = predstave
                 .Where(p => p.Zanr.Equals(zanr.Trim(), StringComparison.OrdinalIgnoreCase))
                 .ToList();
-          
+
             return Ok(najdene);
+        }
+
+        [HttpGet("predstave-tedna")]
+        public async Task<ActionResult> PredstaveTedna()
+        {
+            // Dobis predstave
+            var predstave = await baza.Predstave.ToListAsync();
+
+            // Dobis termine samo iz trenutnega tedna
+            var today = DateTime.Today;
+            var monday = today.AddDays(-((int)today.DayOfWeek + 6) % 7);
+
+            var termini = await baza.Termini
+                .Where(t => t.Zacetek >= monday && t.Zacetek < monday.AddDays(7))
+                .ToListAsync();
+
+            List<PredstaveTednaZahteva> predstaveTedna = new List<PredstaveTednaZahteva>();
+
+            foreach (var p in predstave)
+            {
+                int ogledi = 0;
+                foreach (var t in termini)
+                {
+                    if (t.PredstavaId == p.Id)
+                    {
+                        ogledi += t.ProdaneKarte;
+                    }
+                }
+                PredstaveTednaZahteva nova = new PredstaveTednaZahteva { Predstava = p, Ogledi = ogledi };
+                predstaveTedna.Add(nova);
+            }
+
+            var sortiranePredstaveTedna = predstaveTedna.OrderByDescending(p => p.Ogledi).ToList();
+
+            return Ok(sortiranePredstaveTedna);
         }
     }
 }
