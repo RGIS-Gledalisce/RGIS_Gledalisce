@@ -169,5 +169,86 @@ namespace RGIS_Gledalisce.Tests
 
             Assert.IsInstanceOfType<NotFoundObjectResult>(rezultat);
         }
+
+        [TestMethod]
+        public async Task Test_PredstaveTedna_PravilnoZaporedje()
+        {
+            var options = new DbContextOptionsBuilder<BazaContext>()
+               .UseInMemoryDatabase(Guid.NewGuid().ToString())
+               .Options;
+
+            using var baza = new BazaContext(options);
+            var predstavaController = new PredstavaController(baza);
+            var terminController = new TerminController(baza);
+
+            var zahteva1 = new PredstavaZahteva
+            {
+                Ime = "Bacek Jon",
+                Opis = "Opis predstave",
+                Zanr = "Mladinski",
+                Reziser = "Jakob Malik",
+                Dolzina = 90,
+                Zacetek = new DateTime(2026, 12, 15)
+            };
+            var zahteva2 = new PredstavaZahteva
+            {
+                Ime = "Fantom iz opere",
+                Opis = "Opis druge predstave",
+                Zanr = "Drama",
+                Reziser = "Marcel Mili",
+                Dolzina = 160,
+                Zacetek = new DateTime(2026, 12, 17)
+            };
+
+            await predstavaController.DodajPredstavo(zahteva1);
+            await predstavaController.DodajPredstavo(zahteva2);
+
+            var termini = new List<Termin>
+            {
+                new Termin
+                {
+                    PredstavaId = 1,
+                    Zacetek = DateTime.Today,
+                    Dvorana = "Velika dvorana",
+                    Kapaciteta = 150,
+                    ProdaneKarte = 80
+                },
+                new Termin
+                {
+                    PredstavaId = 1,
+                    Zacetek = DateTime.Today,
+                    Dvorana = "Mala dvorana",
+                    Kapaciteta = 100,
+                    ProdaneKarte = 50
+                },
+                new Termin
+                {
+                    PredstavaId = 2,
+                    Zacetek = DateTime.Today,
+                    Dvorana = "Velika dvorana",
+                    Kapaciteta = 200,
+                    ProdaneKarte = 120
+                }
+            };
+
+            baza.Termini.AddRange(termini);
+            await baza.SaveChangesAsync();
+
+            var rezultat = await predstavaController.PredstaveTedna() as OkObjectResult;
+
+            var seznam = rezultat.Value as List<PredstaveTednaZahteva>;     // "pridobi" seznam za pregled
+
+            Assert.IsNotNull(seznam);
+
+            Assert.AreEqual(2, seznam.Count);       // prever število predstav na seznamu
+
+            Assert.AreEqual("Bacek Jon", seznam[0].Predstava.Ime);      // preveri predstavo na prvem mestu - tisto z največ ogledi
+            Assert.AreEqual(130, seznam[0].Ogledi);
+
+            Assert.AreEqual("Fantom iz opere", seznam[1].Predstava.Ime);        // preveri predstavo na drugem mesto 
+            Assert.AreEqual(120, seznam[1].Ogledi);
+
+            Assert.IsTrue(seznam[0].Ogledi > seznam[1].Ogledi);     // preveri če gre od največ ogledov proti najmanj
+        }
     }
 }
