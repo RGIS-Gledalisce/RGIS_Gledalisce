@@ -177,6 +177,40 @@ namespace RGIS_Gledalisce.Controllers
         }
 
         [Authorize]
+        [HttpPut("spremeni-geslo")]
+        public async Task<IActionResult> SpremeniGeslo([FromBody] SpremeniGesloZahteva zahteva)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int id) || id <= 0)
+            {
+                return Unauthorized();
+            }
+
+            var uporabnik = await _baza.Uporabniki.FirstOrDefaultAsync(u => u.Id == id && u.Aktiven);
+            if (uporabnik == null)
+            {
+                return Unauthorized();
+            }
+
+            var hasher = new PasswordHasher<Uporabnik>();
+            var preverjanje = hasher.VerifyHashedPassword(uporabnik, uporabnik.GesloHash, zahteva.StaroGeslo);
+            if (preverjanje == PasswordVerificationResult.Failed)
+            {
+                return BadRequest(new { sporocilo = "Trenutno geslo ni pravilno." });
+            }
+
+            if (zahteva.NovoGeslo == zahteva.StaroGeslo)
+            {
+                return BadRequest(new { sporocilo = "Novo geslo se mora razlikovati od trenutnega." });
+            }
+
+            uporabnik.GesloHash = hasher.HashPassword(uporabnik, zahteva.NovoGeslo);
+            await _baza.SaveChangesAsync();
+
+            await NastaviPrijavniPiskotek(uporabnik);
+            return Ok(new { sporocilo = "Geslo je uspešno spremenjeno." });
+        }
+
+        [Authorize]
         [HttpDelete("profil")]
         public async Task<IActionResult> IzbrisiRacun([FromQuery] bool? potrditev = null)
         {
