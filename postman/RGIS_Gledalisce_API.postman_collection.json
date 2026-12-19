@@ -624,6 +624,247 @@
       "response": []
     },
     {
+      "name": "DELETE - Izbris brez prijave",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Izbris brez prijave (401)\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/api/prijava/profil?potrditev=true"
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Registracija za izbris",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set(\"izbris_email\", \"izbris-\" + pm.variables.replaceIn(\"{{$guid}}\") + \"@example.com\");",
+              "pm.variables.set(\"izbris_geslo\", pm.variables.replaceIn(\"{{$guid}}\"));",
+              "pm.variables.set(\"potrdi_izbris\", \"false\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Registracija za izbris (201)\", function () {",
+              "    pm.response.to.have.status(201);",
+              "    pm.expect(pm.response.json().email).to.eql(pm.variables.get(\"izbris_email\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"ime\":\"Ana\",\"priimek\":\"Kos\",\"email\":\"{{izbris_email}}\",\"geslo\":\"{{izbris_geslo}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/registracija"
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Prijava za izbris",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Prijava za izbris (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().email).to.eql(pm.variables.get(\"izbris_email\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{izbris_email}}\",\"geslo\":\"{{izbris_geslo}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/prijava"
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE - Izbris brez potrditve",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Izbris brez potrditve (400)\", function () {",
+              "    pm.response.to.have.status(400);",
+              "    pm.expect(pm.response.json().sporocilo).to.include(\"Potrdite\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/api/prijava/profil"
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE - Preklic izbrisa",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Preklic izbrisa (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().sporocilo).to.include(\"preklican\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/api/prijava/profil?potrditev=false"
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Profil po preklicu izbrisa",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Profil po preklicu izbrisa (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const profil = pm.response.json();",
+              "    pm.expect(profil.ime).to.eql(\"Ana\");",
+              "    pm.expect(profil.priimek).to.eql(\"Kos\");",
+              "    pm.expect(profil.email).to.eql(pm.variables.get(\"izbris_email\"));",
+              "    pm.variables.set(\"potrdi_izbris\", \"true\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/prijava/profil"
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE - Potrjen izbris racuna",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Potrjen izbris racuna (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().sporocilo).to.include(\"izbrisan\");",
+              "    pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"expires=\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/api/prijava/profil?potrditev={{potrdi_izbris}}"
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Profil po izbrisu",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Profil po izbrisu (401)\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/prijava/profil"
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Prijava po izbrisu",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Prijava po izbrisu (401)\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{izbris_email}}\",\"geslo\":\"{{izbris_geslo}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/prijava"
+      },
+      "response": []
+    },
+    {
       "name": "POST - Prijava administratorja",
       "event": [
         {

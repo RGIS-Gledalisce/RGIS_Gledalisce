@@ -176,6 +176,38 @@ namespace RGIS_Gledalisce.Controllers
         }
 
         [Authorize]
+        [HttpDelete("profil")]
+        public async Task<IActionResult> IzbrisiRacun([FromQuery] bool? potrditev = null)
+        {
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int id) || id <= 0)
+            {
+                return Unauthorized();
+            }
+
+            if (potrditev == null)
+            {
+                return BadRequest(new { sporocilo = "Potrdite izbris računa." });
+            }
+
+            if (potrditev == false)
+            {
+                return Ok(new { sporocilo = "Izbris računa je preklican." });
+            }
+
+            var uporabnik = await _baza.Uporabniki.FindAsync(id);
+            if (uporabnik == null)
+            {
+                return NotFound();
+            }
+
+            _baza.Uporabniki.Remove(uporabnik);
+            await _baza.SaveChangesAsync();
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
+            return Ok(new { sporocilo = "Račun je uspešno izbrisan." });
+        }
+
+        [Authorize]
         [HttpPost("odjava")]
         public async Task<IActionResult> Odjava()
         {
