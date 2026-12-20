@@ -1574,6 +1574,58 @@
           "response": []
         },
         {
+          "name": "GET - Podrobnosti predstave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status je 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predstava/podrobnosti-predstave/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava", "podrobnosti-predstave", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Podrobnosti predstave - Napacna",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status je 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predstava/podrobnosti-predstave/20000",
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava", "podrobnosti-predstave", "20000"]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "PUT - Sprememba cene",
           "event": [
             {
@@ -2653,58 +2705,6 @@
               "value": ""
             }
           ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "GET - Podrobnosti predstave",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status je 200 OK\", function () {",
-              "    pm.response.to.have.status(200);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/predstava/podrobnosti-predstave/1",
-          "host": ["{{base_url}}"],
-          "path": ["api", "predstava", "podrobnosti-predstave", "1"]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "GET - Podrobnosti predstave - Napacna",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status je 404 Not Found\", function () {",
-              "    pm.response.to.have.status(404);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/predstava/podrobnosti-predstave/20000",
-          "host": ["{{base_url}}"],
-          "path": ["api", "predstava", "podrobnosti-predstave", "20000"]
         }
       },
       "response": []
