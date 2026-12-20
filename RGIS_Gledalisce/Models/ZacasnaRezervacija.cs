@@ -18,6 +18,8 @@ namespace RGIS_Gledalisce.Models
 
         public int Sedez { get; set; }
 
+        public string VrstaKarte { get; set; } = "redna";
+
         public DateTime PotekaOb { get; set; }
     }
 }
