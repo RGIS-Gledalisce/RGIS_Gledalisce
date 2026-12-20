@@ -36,7 +36,8 @@ namespace RGIS_Gledalisce.Controllers
                     termin.PredstavaId,
                     predstava.Ime,
                     termin.Zacetek,
-                    termin.Dvorana
+                    termin.Dvorana,
+                    termin.Odpovedan
                 }).ToListAsync();
 
             return Ok(termini);
@@ -58,6 +59,7 @@ namespace RGIS_Gledalisce.Controllers
                 from termin in baza.Termini
                 where termin.PredstavaId == predstavaId
                     && termin.Zacetek > zdaj
+                    && !termin.Odpovedan
                 orderby termin.Zacetek
                 select new
                 {
@@ -81,6 +83,11 @@ namespace RGIS_Gledalisce.Controllers
             if (termin == null)
             {
                 return NotFound("Termin ne obstaja.");
+            }
+
+            if (termin.Odpovedan)
+            {
+                return Conflict("Termin je odpovedan.");
             }
 
             if (termin.Zacetek <= DateTime.Now)
@@ -137,31 +144,9 @@ namespace RGIS_Gledalisce.Controllers
 
             string dvorana = vnos.Dvorana.Trim();
 
-            DateTime konec = zacetek.AddMinutes(predstava.Dolzina);
-
-            var termini = await (
-                from termin in baza.Termini
-                join p in baza.Predstave
-                    on termin.PredstavaId equals p.Id
-                select new
-                {
-                    termin.Zacetek,
-                    termin.Dvorana,
-                    p.Dolzina
-                }).ToListAsync();
-
-            foreach (var termin in termini)
+            if (await JeDvoranaZasedena(dvorana, zacetek, predstava.Dolzina))
             {
-                DateTime konecTermina =
-                    termin.Zacetek.AddMinutes(termin.Dolzina);
-
-                if (string.Equals(termin.Dvorana, dvorana,
-                    StringComparison.OrdinalIgnoreCase)
-                    && zacetek < konecTermina
-                    && konec > termin.Zacetek)
-                {
-                    return Conflict("Dvorana je v tem terminu ze zasedena.");
-                }
+                return Conflict("Dvorana je v tem terminu ze zasedena.");
             }
 
             Termin novTermin = new Termin();
@@ -174,6 +159,113 @@ namespace RGIS_Gledalisce.Controllers
 
             return Ok(novTermin);
         }
+        [Authorize(Roles = "Administrator")]
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> SpremeniTermin(
+    int id, SpremembaTerminaZahteva vnos)
+        {
+            var termin = await baza.Termini.FindAsync(id);
+
+            if (termin == null)
+            {
+                return NotFound("Termin ne obstaja.");
+            }
+
+            if (termin.Odpovedan)
+            {
+                return Conflict("Termin je odpovedan.");
+            }
+
+            string[] formati =
+            {
+                "yyyy-MM-ddTHH:mm",
+                "yyyy-MM-ddTHH:mm:ss"
+            };
+
+            if (!DateTime.TryParseExact(vnos.Zacetek, formati,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out DateTime zacetek))
+            {
+                return BadRequest("Datum in ura termina sta obvezna.");
+            }
+
+            if (zacetek <= DateTime.Now)
+            {
+                return BadRequest("Novi termin mora biti v prihodnosti.");
+            }
+
+            var predstava = await baza.Predstave.FindAsync(termin.PredstavaId);
+
+            if (predstava == null)
+            {
+                return NotFound("Predstava ne obstaja.");
+            }
+
+            if (await JeDvoranaZasedena(
+                termin.Dvorana, zacetek, predstava.Dolzina, id))
+            {
+                return Conflict("Dvorana je v tem terminu ze zasedena.");
+            }
+
+            termin.Zacetek = zacetek;
+            await baza.SaveChangesAsync();
+
+            return Ok(termin);
+        }
+
+        [Authorize(Roles = "Administrator")]
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> OdpovejTermin(int id)
+        {
+            var termin = await baza.Termini.FindAsync(id);
+
+            if (termin == null)
+            {
+                return NotFound("Termin ne obstaja.");
+            }
+
+            if (termin.Odpovedan)
+            {
+                return Conflict("Termin je ze odpovedan.");
+            }
+
+            termin.Odpovedan = true;
+
+            var rezervacije = await baza.ZacasneRezervacije
+                .Where(r => r.TerminId == id)
+                .ToListAsync();
+
+            baza.ZacasneRezervacije.RemoveRange(rezervacije);
+
+            await baza.SaveChangesAsync();
+
+            return Ok(termin);
+        }
+
+        private async Task<bool> JeDvoranaZasedena(
+            string dvorana, DateTime zacetek, int dolzina,
+            int izkljuciTerminId = 0)
+        {
+            DateTime konec = zacetek.AddMinutes(dolzina);
+
+            var termini = await (
+                from termin in baza.Termini
+                join p in baza.Predstave
+                    on termin.PredstavaId equals p.Id
+                where !termin.Odpovedan && termin.Id != izkljuciTerminId
+                select new
+                {
+                    termin.Zacetek,
+                    termin.Dvorana,
+                    p.Dolzina
+                }).ToListAsync();
+
+            return termini.Any(t =>
+                string.Equals(t.Dvorana, dvorana,
+                    StringComparison.OrdinalIgnoreCase)
+                && zacetek < t.Zacetek.AddMinutes(t.Dolzina)
+                && konec > t.Zacetek);
+        }
         [HttpGet("{id:int}/dvorana")]
         public async Task<IActionResult> PrikaziDvorano(int id)
         {
@@ -182,6 +274,11 @@ namespace RGIS_Gledalisce.Controllers
             if (termin == null)
             {
                 return NotFound("Termin ne obstaja.");
+            }
+
+            if (termin.Odpovedan)
+            {
+                return Conflict("Termin je odpovedan.");
             }
 
             string dvorana = termin.Dvorana.Trim().ToLower();
@@ -490,6 +587,11 @@ namespace RGIS_Gledalisce.Controllers
             PreveriSedeze(Termin termin, IzbiraSedezevZahteva vnos, int? uporabnikId)
         {
             var prazno = new List<(int Vrsta, int Sedez)>();
+
+            if (termin.Odpovedan)
+            {
+                return (Conflict("Termin je odpovedan."), prazno);
+            }
 
             if (termin.Zacetek <= DateTime.Now)
             {
