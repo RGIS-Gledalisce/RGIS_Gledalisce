@@ -1296,6 +1296,677 @@
       ]
     },
     {
+      "name": "Nastavljanje cen",
+      "item": [
+        {
+          "name": "POST - Cena brez prijave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predstava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "predstava"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ime\": \"Test cen\",\n  \"zanr\": \"Drama\",\n  \"dolzina\": 90,\n  \"zacetek\": \"2098-04-04T10:00\",\n  \"cena\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Prijava uporabnika",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"geslo\": \"{{user_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Uporabnik ne sme določiti cene",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predstava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "predstava"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ime\": \"Test cen\",\n  \"zanr\": \"Drama\",\n  \"dolzina\": 90,\n  \"zacetek\": \"2098-04-04T10:00\",\n  \"cena\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT - Uporabnik ne sme spremeniti cene",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predstava/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "predstava",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ime\": \"Test cen\",\n  \"zanr\": \"Drama\",\n  \"dolzina\": 90,\n  \"zacetek\": \"2098-04-04T10:00\",\n  \"cena\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Odjava",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava/odjava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava",
+                "odjava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Prijava administratorja za cenik",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"geslo\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Negativna cena",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predstava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "predstava"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ime\": \"Test cen\",\n  \"zanr\": \"Drama\",\n  \"dolzina\": 90,\n  \"zacetek\": \"2098-04-04T10:00\",\n  \"cena\": -0.01\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Dodajanje predstave s ceno",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Cena se shrani\", function () {",
+                  "    pm.expect(pm.response.json().cena).to.eql(12.5);",
+                  "    pm.variables.set(\"cena_predstava_id\", pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predstava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "predstava"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ime\": \"Test cen\",\n  \"zanr\": \"Drama\",\n  \"dolzina\": 90,\n  \"zacetek\": \"2098-04-04T10:00\",\n  \"cena\": 12.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT - Sprememba cene",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Nova cena je 10 EUR\", function () {",
+                  "    pm.expect(pm.response.json().cena).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predstava/{{cena_predstava_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "predstava",
+                "{{cena_predstava_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ime\": \"Test cen\",\n  \"zanr\": \"Drama\",\n  \"dolzina\": 90,\n  \"zacetek\": \"2098-04-04T10:00\",\n  \"cena\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT - Sprememba na negativno ceno",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predstava/{{cena_predstava_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "predstava",
+                "{{cena_predstava_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ime\": \"Test cen\",\n  \"zanr\": \"Drama\",\n  \"dolzina\": 90,\n  \"zacetek\": \"2098-04-04T10:00\",\n  \"cena\": -0.01\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT - Urejanje brez vnosa cene",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Cena ostane enaka\", function () {",
+                  "    pm.expect(pm.response.json().cena).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predstava/{{cena_predstava_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "predstava",
+                "{{cena_predstava_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ime\": \"Test cen\",\n  \"zanr\": \"Drama\",\n  \"dolzina\": 90,\n  \"zacetek\": \"2098-04-04T10:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Velika dvorana",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.variables.set(\"cena_termin_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"predstavaId\": \"{{cena_predstava_id}}\",\n  \"zacetek\": \"2098-04-04T10:00\",\n  \"dvorana\": \"Velika dvorana\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Cene po vrstah – Velika dvorana",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Vsaka vrsta ima pravilno kategorijo in ceno\", function () {",
+                  "    const vrste = pm.response.json().vrste.map(v => [v.vrsta, v.kategorija, v.cena]);",
+                  "    pm.expect(vrste).to.eql([[1,\"VIP\",13],[2,\"VIP\",13],[3,\"Parter\",10],[4,\"Parter\",10],[5,\"Balkon\",8.5]]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin/{{cena_termin_id}}/dvorana",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "{{cena_termin_id}}",
+                "dvorana"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Mala dvorana",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.variables.set(\"cena_termin_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"predstavaId\": \"{{cena_predstava_id}}\",\n  \"zacetek\": \"2098-04-04T10:00\",\n  \"dvorana\": \"Mala dvorana\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Cene po vrstah – Mala dvorana",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Vsaka vrsta ima pravilno kategorijo in ceno\", function () {",
+                  "    const vrste = pm.response.json().vrste.map(v => [v.vrsta, v.kategorija, v.cena]);",
+                  "    pm.expect(vrste).to.eql([[1,\"VIP\",13],[2,\"Parter\",10],[3,\"Parter\",10],[4,\"Parter\",10]]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin/{{cena_termin_id}}/dvorana",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "{{cena_termin_id}}",
+                "dvorana"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE - Odstranitev testne predstave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predstava/{{cena_predstava_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "predstava",
+                "{{cena_predstava_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Odjava",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava/odjava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava",
+                "odjava"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "POST - Prijava administratorja",
       "event": [
         {

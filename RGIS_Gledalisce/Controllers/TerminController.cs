@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Security.Claims;
 using RGIS_Gledalisce.Data;
 using RGIS_Gledalisce.Models;
+using RGIS_Gledalisce.Utils;
 using RGIS_Gledalisce.Zahteve;
 
 namespace RGIS_Gledalisce.Controllers
@@ -203,9 +204,16 @@ namespace RGIS_Gledalisce.Controllers
 
             var rezervirani = await RezerviraniSedezi(id, TrenutniUporabnikId());
 
+            var osnovnaCena = await baza.Predstave
+                .Where(p => p.Id == termin.PredstavaId)
+                .Select(p => p.Cena)
+                .SingleOrDefaultAsync();
+
             var nacrt = vrste.Select(v => new
             {
                 Vrsta = v.StevilkaVrste,
+                v.Kategorija,
+                Cena = Cenik.CenaSedeza(osnovnaCena, v.Kategorija),
                 Sedezi = Enumerable.Range(1, v.SteviloSedezev)
                     .Select(s => new
                     {

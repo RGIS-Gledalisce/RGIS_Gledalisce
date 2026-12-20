@@ -12,5 +12,7 @@ namespace RGIS_Gledalisce.Models
         public int StevilkaVrste { get; set; }
 
         public int SteviloSedezev { get; set; }
+
+        public string Kategorija { get; set; } = "Parter";
     }
 }

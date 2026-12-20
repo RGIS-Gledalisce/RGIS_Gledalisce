@@ -17,6 +17,9 @@ namespace RGIS_Gledalisce.Zahteve
         [Range(0, 1000)]
         public required int Dolzina { get; set; }
 
+        [Range(0.0, int.MaxValue, ErrorMessage = "Vnesite veljavno nenegativno ceno.")]
+        public decimal? Cena { get; set; }
+
         [Required]
         public DateTime? Zacetek { get; set; }
     }

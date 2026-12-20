@@ -17,6 +17,8 @@ namespace RGIS_Gledalisce.Models
 
         public int Dolzina { get; set; } = 0; // Minute
 
+        public decimal? Cena { get; set; }
+
         public DateTime Zacetek { get; set; } = new DateTime(); // "2026-12-15T19:30:00"
 
         public bool Aktivna { get; set; } = true;

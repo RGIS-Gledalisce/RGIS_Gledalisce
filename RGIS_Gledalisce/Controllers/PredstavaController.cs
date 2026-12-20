@@ -58,6 +58,7 @@ namespace RGIS_Gledalisce.Controllers
             novaPredstava.Zanr = vnos.Zanr;
             novaPredstava.Reziser = vnos.Reziser;
             novaPredstava.Dolzina = vnos.Dolzina;
+            novaPredstava.Cena = vnos.Cena;
 
             if (vnos.Zacetek != null)
             {
@@ -107,6 +108,7 @@ namespace RGIS_Gledalisce.Controllers
             predstava.Zanr = vnos.Zanr;
             predstava.Reziser = vnos.Reziser;
             predstava.Dolzina = vnos.Dolzina;
+            predstava.Cena = vnos.Cena ?? predstava.Cena;
 
             if (vnos.Zacetek != null)
             {
