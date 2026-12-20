@@ -1967,6 +1967,554 @@
       ]
     },
     {
+      "name": "Vrste kart",
+      "item": [
+        {
+          "name": "Prijava administratorja za vrste kart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Prijava administratorja za vrste kart (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"geslo\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Testna predstava",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testna predstava (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.variables.set(\"karte_predstava_id\", pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predstava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "predstava"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ime\": \"Vrste kart\",\n  \"zanr\": \"Drama\",\n  \"dolzina\": 90,\n  \"zacetek\": \"2098-04-05T10:00\",\n  \"cena\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Testni termin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testni termin (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.variables.set(\"karte_termin_id\", pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"predstavaId\": \"{{karte_predstava_id}}\",\n  \"zacetek\": \"2098-04-05T10:00\",\n  \"dvorana\": \"Velika dvorana\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Odjava",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Odjava (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava/odjava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava",
+                "odjava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Izračun brez prijave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Izračun brez prijave (401)\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin/{{karte_termin_id}}/vrste-kart",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "{{karte_termin_id}}",
+                "vrste-kart"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sedezi\": [\n    {\n      \"vrsta\": 1,\n      \"sedez\": 1\n    },\n    {\n      \"vrsta\": 3,\n      \"sedez\": 2,\n      \"vrstaKarte\": \"otroška\"\n    },\n    {\n      \"vrsta\": 5,\n      \"sedez\": 3,\n      \"vrstaKarte\": \"študentska\"\n    },\n    {\n      \"vrsta\": 2,\n      \"sedez\": 4,\n      \"vrstaKarte\": \"upokojenska\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Prijava obiskovalca",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Prijava obiskovalca (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"geslo\": \"{{user_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Privzeta redna karta, popusti in dokazila",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Privzeta redna karta, popusti in dokazila (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const { karte, skupaj } = pm.response.json();",
+                  "    pm.expect(karte.map(k => k.vrstaKarte)).to.eql([\"redna\", \"otroška\", \"študentska\", \"upokojenska\"]);",
+                  "    pm.expect(karte.map(k => k.popust)).to.eql([0, 50, 20, 20]);",
+                  "    pm.expect(karte.map(k => k.cena)).to.eql([13, 5, 6.8, 10.4]);",
+                  "    pm.expect(karte[0].pogoj).to.eql(null);",
+                  "    pm.expect(karte[1].pogoj).to.include(\"starosti\");",
+                  "    pm.expect(karte[2].pogoj).to.include(\"študentsko izkaznico\");",
+                  "    pm.expect(karte[3].pogoj).to.include(\"statusu upokojenca\");",
+                  "    pm.expect(skupaj).to.eql(35.2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin/{{karte_termin_id}}/vrste-kart",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "{{karte_termin_id}}",
+                "vrste-kart"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sedezi\": [\n    {\n      \"vrsta\": 1,\n      \"sedez\": 1\n    },\n    {\n      \"vrsta\": 3,\n      \"sedez\": 2,\n      \"vrstaKarte\": \"otroška\"\n    },\n    {\n      \"vrsta\": 5,\n      \"sedez\": 3,\n      \"vrstaKarte\": \"študentska\"\n    },\n    {\n      \"vrsta\": 2,\n      \"sedez\": 4,\n      \"vrstaKarte\": \"upokojenska\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Menjava redne karte za otroško",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Menjava redne karte za otroško (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const { karte, skupaj } = pm.response.json();",
+                  "    pm.expect(karte.map(k => k.cena)).to.eql([6.5, 5, 6.8, 10.4]);",
+                  "    pm.expect(skupaj).to.eql(28.7);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin/{{karte_termin_id}}/vrste-kart",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "{{karte_termin_id}}",
+                "vrste-kart"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sedezi\": [\n    {\n      \"vrsta\": 1,\n      \"sedez\": 1,\n      \"vrstaKarte\": \"otroška\"\n    },\n    {\n      \"vrsta\": 3,\n      \"sedez\": 2,\n      \"vrstaKarte\": \"otroška\"\n    },\n    {\n      \"vrsta\": 5,\n      \"sedez\": 3,\n      \"vrstaKarte\": \"študentska\"\n    },\n    {\n      \"vrsta\": 2,\n      \"sedez\": 4,\n      \"vrstaKarte\": \"upokojenska\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Neveljavna vrsta karte",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Neveljavna vrsta karte (400)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin/{{karte_termin_id}}/vrste-kart",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "{{karte_termin_id}}",
+                "vrste-kart"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sedezi\": [\n    {\n      \"vrsta\": 1,\n      \"sedez\": 1,\n      \"vrstaKarte\": \"neznana\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Izračun ne rezervira sedežev",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Izračun ne rezervira sedežev (404)\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin/{{karte_termin_id}}/rezervacija",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "{{karte_termin_id}}",
+                "rezervacija"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Odjava",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Odjava (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava/odjava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava",
+                "odjava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Prijava administratorja za vrste kart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Prijava administratorja za vrste kart (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"geslo\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Odstranitev testne predstave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Odstranitev testne predstave (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predstava/{{karte_predstava_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "predstava",
+                "{{karte_predstava_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Odjava",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Odjava (200)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava/odjava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava",
+                "odjava"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "POST - Prijava administratorja",
       "event": [
         {
