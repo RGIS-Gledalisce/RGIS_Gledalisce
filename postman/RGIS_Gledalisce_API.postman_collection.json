@@ -1318,13 +1318,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/predstava",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "predstava"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava"]
             },
             "body": {
               "mode": "raw",
@@ -1358,13 +1353,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/prijava",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "prijava"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "prijava"]
             },
             "body": {
               "mode": "raw",
@@ -1398,13 +1388,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/predstava",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "predstava"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava"]
             },
             "body": {
               "mode": "raw",
@@ -1438,14 +1423,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/predstava/1",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "predstava",
-                "1"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava", "1"]
             },
             "body": {
               "mode": "raw",
@@ -1479,14 +1458,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/prijava/odjava",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "prijava",
-                "odjava"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "prijava", "odjava"]
             }
           },
           "response": []
@@ -1511,13 +1484,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/prijava",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "prijava"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "prijava"]
             },
             "body": {
               "mode": "raw",
@@ -1551,13 +1519,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/predstava",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "predstava"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava"]
             },
             "body": {
               "mode": "raw",
@@ -1595,13 +1558,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/predstava",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "predstava"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava"]
             },
             "body": {
               "mode": "raw",
@@ -1611,6 +1569,58 @@
                   "language": "json"
                 }
               }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Podrobnosti predstave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status je 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predstava/podrobnosti-predstave/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava", "podrobnosti-predstave", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Podrobnosti predstave - Napacna",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status je 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/predstava/podrobnosti-predstave/20000",
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava", "podrobnosti-predstave", "20000"]
             }
           },
           "response": []
@@ -1638,14 +1648,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/predstava/{{cena_predstava_id}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "predstava",
-                "{{cena_predstava_id}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava", "{{cena_predstava_id}}"]
             },
             "body": {
               "mode": "raw",
@@ -1679,14 +1683,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/predstava/{{cena_predstava_id}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "predstava",
-                "{{cena_predstava_id}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava", "{{cena_predstava_id}}"]
             },
             "body": {
               "mode": "raw",
@@ -1723,14 +1721,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/predstava/{{cena_predstava_id}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "predstava",
-                "{{cena_predstava_id}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava", "{{cena_predstava_id}}"]
             },
             "body": {
               "mode": "raw",
@@ -1765,13 +1757,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/termin",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "termin"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "termin"]
             },
             "body": {
               "mode": "raw",
@@ -1809,15 +1796,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/termin/{{cena_termin_id}}/dvorana",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "termin",
-                "{{cena_termin_id}}",
-                "dvorana"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "termin", "{{cena_termin_id}}", "dvorana"]
             }
           },
           "response": []
@@ -1843,13 +1823,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/termin",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "termin"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "termin"]
             },
             "body": {
               "mode": "raw",
@@ -1887,15 +1862,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/termin/{{cena_termin_id}}/dvorana",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "termin",
-                "{{cena_termin_id}}",
-                "dvorana"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "termin", "{{cena_termin_id}}", "dvorana"]
             }
           },
           "response": []
@@ -1920,14 +1888,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/predstava/{{cena_predstava_id}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "predstava",
-                "{{cena_predstava_id}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava", "{{cena_predstava_id}}"]
             }
           },
           "response": []
@@ -1952,14 +1914,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/prijava/odjava",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "prijava",
-                "odjava"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "prijava", "odjava"]
             }
           },
           "response": []
@@ -1989,13 +1945,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/prijava",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "prijava"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "prijava"]
             },
             "body": {
               "mode": "raw",
@@ -2030,13 +1981,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/predstava",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "predstava"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava"]
             },
             "body": {
               "mode": "raw",
@@ -2071,13 +2017,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/termin",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "termin"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "termin"]
             },
             "body": {
               "mode": "raw",
@@ -2111,14 +2052,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/prijava/odjava",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "prijava",
-                "odjava"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "prijava", "odjava"]
             }
           },
           "response": []
@@ -2143,15 +2078,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/termin/{{karte_termin_id}}/vrste-kart",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "termin",
-                "{{karte_termin_id}}",
-                "vrste-kart"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "termin", "{{karte_termin_id}}", "vrste-kart"]
             },
             "body": {
               "mode": "raw",
@@ -2185,13 +2113,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/prijava",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "prijava"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "prijava"]
             },
             "body": {
               "mode": "raw",
@@ -2234,15 +2157,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/termin/{{karte_termin_id}}/vrste-kart",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "termin",
-                "{{karte_termin_id}}",
-                "vrste-kart"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "termin", "{{karte_termin_id}}", "vrste-kart"]
             },
             "body": {
               "mode": "raw",
@@ -2279,15 +2195,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/termin/{{karte_termin_id}}/vrste-kart",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "termin",
-                "{{karte_termin_id}}",
-                "vrste-kart"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "termin", "{{karte_termin_id}}", "vrste-kart"]
             },
             "body": {
               "mode": "raw",
@@ -2321,15 +2230,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/termin/{{karte_termin_id}}/vrste-kart",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "termin",
-                "{{karte_termin_id}}",
-                "vrste-kart"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "termin", "{{karte_termin_id}}", "vrste-kart"]
             },
             "body": {
               "mode": "raw",
@@ -2363,15 +2265,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/termin/{{karte_termin_id}}/rezervacija",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "termin",
-                "{{karte_termin_id}}",
-                "rezervacija"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "termin", "{{karte_termin_id}}", "rezervacija"]
             }
           },
           "response": []
@@ -2396,14 +2291,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/prijava/odjava",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "prijava",
-                "odjava"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "prijava", "odjava"]
             }
           },
           "response": []
@@ -2428,13 +2317,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/prijava",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "prijava"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "prijava"]
             },
             "body": {
               "mode": "raw",
@@ -2468,14 +2352,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/predstava/{{karte_predstava_id}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "predstava",
-                "{{karte_predstava_id}}"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "predstava", "{{karte_predstava_id}}"]
             }
           },
           "response": []
@@ -2500,14 +2378,8 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/api/prijava/odjava",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "prijava",
-                "odjava"
-              ]
+              "host": ["{{base_url}}"],
+              "path": ["api", "prijava", "odjava"]
             }
           },
           "response": []
