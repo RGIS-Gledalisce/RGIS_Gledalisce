@@ -246,6 +246,12 @@ namespace RGIS_Gledalisce.Migrations
                     b.Property<int>("Vrsta")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("VrstaKarte")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("redna");
+
                     b.HasKey("Id");
 
                     b.HasIndex("UporabnikId");

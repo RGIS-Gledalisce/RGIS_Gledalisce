@@ -57,6 +57,10 @@ namespace RGIS_Gledalisce.Data
                 .IsUnique();
 
             modelBuilder.Entity<ZacasnaRezervacija>()
+                .Property(r => r.VrstaKarte)
+                .HasDefaultValue("redna");
+
+            modelBuilder.Entity<ZacasnaRezervacija>()
                 .HasOne<Termin>()
                 .WithMany()
                 .HasForeignKey(r => r.TerminId);
