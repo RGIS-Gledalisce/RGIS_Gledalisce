@@ -26,6 +26,9 @@ namespace RGIS_Gledalisce.Migrations
                     b.Property<bool>("Aktivna")
                         .HasColumnType("INTEGER");
 
+                    b.Property<decimal?>("Cena")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("Dolzina")
                         .HasColumnType("INTEGER");
 
@@ -133,6 +136,10 @@ namespace RGIS_Gledalisce.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Kategorija")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("StevilkaVrste")
                         .HasColumnType("INTEGER");
 
@@ -148,6 +155,7 @@ namespace RGIS_Gledalisce.Migrations
                         {
                             Id = 1,
                             Dvorana = "Velika dvorana",
+                            Kategorija = "VIP",
                             StevilkaVrste = 1,
                             SteviloSedezev = 10
                         },
@@ -155,6 +163,7 @@ namespace RGIS_Gledalisce.Migrations
                         {
                             Id = 2,
                             Dvorana = "Velika dvorana",
+                            Kategorija = "VIP",
                             StevilkaVrste = 2,
                             SteviloSedezev = 12
                         },
@@ -162,6 +171,7 @@ namespace RGIS_Gledalisce.Migrations
                         {
                             Id = 3,
                             Dvorana = "Velika dvorana",
+                            Kategorija = "Parter",
                             StevilkaVrste = 3,
                             SteviloSedezev = 14
                         },
@@ -169,6 +179,7 @@ namespace RGIS_Gledalisce.Migrations
                         {
                             Id = 4,
                             Dvorana = "Velika dvorana",
+                            Kategorija = "Parter",
                             StevilkaVrste = 4,
                             SteviloSedezev = 14
                         },
@@ -176,6 +187,7 @@ namespace RGIS_Gledalisce.Migrations
                         {
                             Id = 5,
                             Dvorana = "Velika dvorana",
+                            Kategorija = "Balkon",
                             StevilkaVrste = 5,
                             SteviloSedezev = 16
                         },
@@ -183,6 +195,7 @@ namespace RGIS_Gledalisce.Migrations
                         {
                             Id = 6,
                             Dvorana = "Mala dvorana",
+                            Kategorija = "VIP",
                             StevilkaVrste = 1,
                             SteviloSedezev = 8
                         },
@@ -190,6 +203,7 @@ namespace RGIS_Gledalisce.Migrations
                         {
                             Id = 7,
                             Dvorana = "Mala dvorana",
+                            Kategorija = "Parter",
                             StevilkaVrste = 2,
                             SteviloSedezev = 8
                         },
@@ -197,6 +211,7 @@ namespace RGIS_Gledalisce.Migrations
                         {
                             Id = 8,
                             Dvorana = "Mala dvorana",
+                            Kategorija = "Parter",
                             StevilkaVrste = 3,
                             SteviloSedezev = 10
                         },
@@ -204,6 +219,7 @@ namespace RGIS_Gledalisce.Migrations
                         {
                             Id = 9,
                             Dvorana = "Mala dvorana",
+                            Kategorija = "Parter",
                             StevilkaVrste = 4,
                             SteviloSedezev = 10
                         });
