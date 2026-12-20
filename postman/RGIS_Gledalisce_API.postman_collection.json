@@ -2676,9 +2676,9 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{base_url}}/api/predstava/1",
+          "raw": "{{base_url}}/api/predstava/podrobnosti-predstave/1",
           "host": ["{{base_url}}"],
-          "path": ["api", "predstava", "1"]
+          "path": ["api", "predstava", "podrobnosti-predstave", "1"]
         }
       },
       "response": []
@@ -2702,9 +2702,9 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{base_url}}/api/predstava/20000",
+          "raw": "{{base_url}}/api/predstava/podrobnosti-predstave/20000",
           "host": ["{{base_url}}"],
-          "path": ["api", "predstava", "20000"]
+          "path": ["api", "predstava", "podrobnosti-predstave", "20000"]
         }
       },
       "response": []
