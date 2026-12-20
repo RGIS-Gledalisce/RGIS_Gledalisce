@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava"
+method: POST
+body:
+  type: json
+  content: "{\r\n    \"email\": \"test@example.com\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Uporabnik je prijavljen", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.json().vloga).to.eql("Uporabnik");
+      });
+    language: text/javascript
+order: 11000

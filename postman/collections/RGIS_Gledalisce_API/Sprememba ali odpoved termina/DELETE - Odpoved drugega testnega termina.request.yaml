@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/api/termin/{{termin_35_drugi_id}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Drugi testni termin je odpovedan", function () {
+          pm.response.to.have.status(200);
+
+          var termin = pm.response.json();
+
+          pm.expect(termin.odpovedan).to.eql(true);
+          pm.expect(termin.zacetek).to.eql(
+              pm.collectionVariables.get("termin_35_stari_datum")
+          );
+      });
+    language: text/javascript
+order: 15000

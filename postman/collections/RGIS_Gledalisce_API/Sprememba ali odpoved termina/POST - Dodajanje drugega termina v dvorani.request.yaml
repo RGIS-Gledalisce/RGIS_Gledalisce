@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/api/termin"
+method: POST
+body:
+  type: json
+  content: "{\r\n    \"predstavaId\": {{predstava_35_id}},\r\n    \"zacetek\": \"{{termin_35_stari_datum}}\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Drugi termin je ustvarjen", function () {
+          pm.response.to.have.status(200);
+
+          var termin = pm.response.json();
+
+          pm.expect(termin.id).to.be.above(0);
+
+          pm.collectionVariables.set("termin_35_drugi_id", termin.id);
+      });
+    language: text/javascript
+order: 6000

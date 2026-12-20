@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/api/termin/{{termin_35_id}}"
+method: PUT
+body:
+  type: json
+  content: "{\r\n    \"zacetek\": \"{{termin_35_stari_datum}}\"\r\n}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Sprememba na zaseden termin ni dovoljena", function () {
+          pm.response.to.have.status(409);
+      });
+    language: text/javascript
+order: 7000
