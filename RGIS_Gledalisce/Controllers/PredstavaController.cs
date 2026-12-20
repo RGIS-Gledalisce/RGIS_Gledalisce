@@ -27,6 +27,7 @@ namespace RGIS_Gledalisce.Controllers
 
             return Ok(predstave);
         }
+
         [HttpGet("iskanje")]
         public async Task<IActionResult> IsciPredstave([FromQuery] string? naslov = null)
         {
@@ -171,5 +172,22 @@ namespace RGIS_Gledalisce.Controllers
 
             return Ok(sortiranePredstaveTedna);
         }
+
+        [HttpGet("podrobnosti-predstave/{id}")]
+        public async Task<ActionResult> PodrobnostiPredstave([FromRoute] int id)
+        {
+            var predstave = await baza.Predstave.ToListAsync();
+
+            foreach (var p in predstave) 
+            {
+                if (p.Id == id)
+                {
+                    return Ok(p);
+                }
+            }
+
+            return NotFound("Ta predstava ne obstaja.");
+        }
+
     }
 }
