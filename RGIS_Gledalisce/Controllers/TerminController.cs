@@ -261,6 +261,66 @@ namespace RGIS_Gledalisce.Controllers
             });
         }
 
+        [Authorize]
+        [HttpPost("{id:int}/vrste-kart")]
+        public async Task<IActionResult> IzracunajKarte(int id, VrsteKartZahteva vnos)
+        {
+            var termin = await baza.Termini.FindAsync(id);
+            if (termin == null)
+            {
+                return NotFound("Termin ne obstaja.");
+            }
+
+            if (vnos.Sedezi == null || vnos.Sedezi.Any(s => s == null))
+            {
+                return BadRequest("Neveljaven seznam sedežev.");
+            }
+
+            var izbira = new IzbiraSedezevZahteva { Sedezi = vnos.Sedezi.ToList<SedezZahteva>() };
+            var (napaka, _) = await PreveriSedeze(termin, izbira, TrenutniUporabnikId());
+            if (napaka != null)
+            {
+                return napaka;
+            }
+
+            var predstava = await baza.Predstave.FindAsync(termin.PredstavaId);
+            if (predstava?.Cena == null)
+            {
+                return BadRequest("Cena predstave še ni določena.");
+            }
+
+            string dvorana = termin.Dvorana.Trim().ToLower();
+            var kategorije = await baza.VrsteDvoran
+                .Where(v => v.Dvorana.ToLower() == dvorana)
+                .ToDictionaryAsync(v => v.StevilkaVrste, v => v.Kategorija);
+
+            var karte = new List<object>();
+            decimal skupaj = 0;
+            foreach (var s in vnos.Sedezi)
+            {
+                string vrstaKarte = string.IsNullOrWhiteSpace(s.VrstaKarte)
+                    ? "redna" : s.VrstaKarte.Trim().ToLowerInvariant();
+                var podatki = Cenik.PopustZaKarto(vrstaKarte);
+                if (podatki == null)
+                {
+                    return BadRequest("Neveljavna vrsta karte.");
+                }
+
+                var (popust, pogoj) = podatki.Value;
+                string kategorija = kategorije[s.Vrsta];
+                decimal cenaSedeza = Cenik.CenaSedeza(predstava.Cena, kategorija)!.Value;
+                decimal cena = Math.Round(cenaSedeza * (100 - popust) / 100, 2, MidpointRounding.AwayFromZero);
+                skupaj += cena;
+                karte.Add(new
+                {
+                    s.Vrsta, s.Sedez, Kategorija = kategorija, VrstaKarte = vrstaKarte,
+                    CenaSedeza = cenaSedeza, Popust = popust, Cena = cena, Pogoj = pogoj
+                });
+            }
+
+            return Ok(new { TerminId = id, Karte = karte, Skupaj = skupaj });
+        }
+
         // 24 Zacasna rezervacija: izbrani sedezi so med nakupom zadrzani
         // za ZacasnaRezervacija.TrajanjeMinut minut.
         [Authorize]
