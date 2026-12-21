@@ -6738,6 +6738,742 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Potrditev nakupa",
+      "item": [
+        {
+          "name": "POST - Prijava administratorja za potrditev",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Administrator je prijavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().vloga).to.eql(\"Administrator\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"admin@example.com\",\r\n    \"geslo\": \"{{admin_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Dodajanje testne predstave za potrditev",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testna predstava je ustvarjena\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.collectionVariables.set(\"predstava_28_id\", pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"ime\": \"Hamlet - potrditev\",\r\n    \"opis\": \"Testna predstava\",\r\n    \"zanr\": \"Drama\",\r\n    \"reziser\": \"Test\",\r\n    \"dolzina\": 120,\r\n    \"cena\": 20,\r\n    \"zacetek\": \"{{$isoTimestamp}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/predstava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "predstava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Dodajanje testnega termina za potrditev",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest(pm.variables.get(\"base_url\") + \"/api/termin\", function (err, res) {",
+                  "    if (err || res.code !== 200) {",
+                  "        throw new Error(\"Sporeda ni mogoce pridobiti.\");",
+                  "    }",
+                  "",
+                  "    var termini = res.json();",
+                  "    var datum = new Date();",
+                  "",
+                  "    datum.setUTCDate(datum.getUTCDate() + 15);",
+                  "    datum.setUTCHours(19, 0, 0, 0);",
+                  "",
+                  "    while (termini.some(t =>",
+                  "        t.zacetek.slice(0, 10) === datum.toISOString().slice(0, 10)",
+                  "    )) {",
+                  "        datum.setUTCDate(datum.getUTCDate() + 1);",
+                  "    }",
+                  "",
+                  "    pm.collectionVariables.set(\"termin_28_datum\", datum.toISOString().slice(0, 19));",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testni termin je ustvarjen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.collectionVariables.set(\"termin_28_id\", pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"predstavaId\": {{predstava_28_id}},\r\n    \"zacetek\": \"{{termin_28_datum}}\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/termin",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Odjava administratorja za potrditev",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Administrator je odjavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava/odjava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava",
+                "odjava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Registracija kupca za potrditev",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(",
+                  "    \"potrditev_email\",",
+                  "    \"potrditev-\" + pm.variables.replaceIn(\"{{$guid}}\") + \"@example.com\"",
+                  ");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testni kupec je registriran\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"ime\": \"Test\",\r\n    \"priimek\": \"Kupec\",\r\n    \"email\": \"{{potrditev_email}}\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/registracija",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "registracija"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Prijava kupca za potrditev",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testni kupec je prijavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"{{potrditev_email}}\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Rezervacija sedezev za potrditev",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sedeza sta rezervirana\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().steviloSedezev).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"sedezi\": [\r\n        {\r\n            \"vrsta\": 3,\r\n            \"sedez\": 5\r\n        },\r\n        {\r\n            \"vrsta\": 3,\r\n            \"sedez\": 6\r\n        }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/termin/{{termin_28_id}}/rezervacija",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "{{termin_28_id}}",
+                "rezervacija"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Neuspesno placilo brez potrditve",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Neuspesno placilo nima potrditve\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.text()).to.not.include(\"stevilkaNakupa\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"imetnikKartice\": \"Testni uporabnik\",\r\n    \"stevilkaKartice\": \"4111111111111111\",\r\n    \"datumVeljavnosti\": \"12/2099\",\r\n    \"cvv\": \"12\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/placilo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "placilo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Testni predal po neuspesnem placilu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Po neuspesnem placilu e-posta ni poslana\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Testni-Kljuc",
+                "value": "{{predal_kljuc}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/testni-predal/potrditve?email={{potrditev_email}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "testni-predal",
+                "potrditve"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "{{potrditev_email}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Uspesno placilo s potrditvijo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Po nakupu je prikazan povzetek\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var odgovor = pm.response.json();",
+                  "    var potrditev = odgovor.potrditev;",
+                  "",
+                  "    pm.expect(potrditev.nakupId).to.eql(odgovor.nakupId);",
+                  "    pm.expect(potrditev.stevilkaNakupa).to.match(/^N-[0-9]{8}-[0-9]{6}$/);",
+                  "    pm.expect(potrditev.skupaj).to.eql(odgovor.skupaj);",
+                  "    pm.expect(potrditev.karte).to.have.lengthOf(2);",
+                  "    pm.expect(odgovor.potrditevPoslana).to.eql(true);",
+                  "",
+                  "    pm.collectionVariables.set(\"nakup_28_id\", odgovor.nakupId);",
+                  "    pm.collectionVariables.set(\"nakup_28_stevilka\", potrditev.stevilkaNakupa);",
+                  "});",
+                  "",
+                  "pm.test(\"Povzetek vsebuje predstavo, termin, sedeze in vrste kart\", function () {",
+                  "    var karta = pm.response.json().potrditev.karte[0];",
+                  "",
+                  "    pm.expect(karta.predstava).to.eql(\"Hamlet - potrditev\");",
+                  "    pm.expect(karta.datum).to.eql(pm.collectionVariables.get(\"termin_28_datum\").slice(0, 10));",
+                  "    pm.expect(karta.ura).to.match(/^[0-9]{2}:[0-9]{2}$/);",
+                  "    pm.expect(karta.vrsta).to.eql(3);",
+                  "    pm.expect(karta.sedez).to.eql(5);",
+                  "    pm.expect(karta.vrstaKarte).to.eql(\"redna\");",
+                  "    pm.expect(karta.cena).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"imetnikKartice\": \"Testni uporabnik\",\r\n    \"stevilkaKartice\": \"4111111111111111\",\r\n    \"datumVeljavnosti\": \"12/2099\",\r\n    \"cvv\": \"123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/placilo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "placilo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Testni predal po uspesnem placilu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"E-posta z enakim povzetkom je poslana\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var sporocila = pm.response.json();",
+                  "    var stevilka = pm.collectionVariables.get(\"nakup_28_stevilka\");",
+                  "",
+                  "    pm.expect(sporocila).to.have.lengthOf(1);",
+                  "    pm.expect(sporocila[0].nakupId).to.eql(pm.collectionVariables.get(\"nakup_28_id\"));",
+                  "    pm.expect(sporocila[0].stevilkaNakupa).to.eql(stevilka);",
+                  "    pm.expect(sporocila[0].zadeva).to.include(stevilka);",
+                  "    pm.expect(sporocila[0].besedilo).to.include(\"Hamlet - potrditev\");",
+                  "    pm.expect(sporocila[0].besedilo).to.include(\"vrsta 3, sedez 5\");",
+                  "    pm.expect(sporocila[0].besedilo).to.include(\"Skupaj:\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Testni-Kljuc",
+                "value": "{{predal_kljuc}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/testni-predal/potrditve?email={{potrditev_email}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "testni-predal",
+                "potrditve"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "{{potrditev_email}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Ponoven prikaz potrditve nakupa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Potrditev nakupa je ponovno dostopna\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().stevilkaNakupa).to.eql(pm.collectionVariables.get(\"nakup_28_stevilka\"));",
+                  "    pm.expect(pm.response.json().steviloKart).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/nakup/{{nakup_28_id}}/potrditev",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "nakup",
+                "{{nakup_28_id}}",
+                "potrditev"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Odjava kupca za potrditev",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Kupec je odjavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava/odjava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava",
+                "odjava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Potrditev nakupa brez prijave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dostop brez prijave je zavrnjen\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/nakup/{{nakup_28_id}}/potrditev",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "nakup",
+                "{{nakup_28_id}}",
+                "potrditev"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Prijava drugega uporabnika za potrditev",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Drugi uporabnik je prijavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"test@example.com\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Potrditev nakupa drugega uporabnika",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Dostop do tujega nakupa je zavrnjen\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/nakup/{{nakup_28_id}}/potrditev",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "nakup",
+                "{{nakup_28_id}}",
+                "potrditev"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Odjava drugega uporabnika za potrditev",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Drugi uporabnik je odjavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava/odjava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava",
+                "odjava"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
