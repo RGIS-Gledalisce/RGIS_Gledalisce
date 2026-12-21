@@ -16,10 +16,12 @@ namespace RGIS_Gledalisce.Controllers
     public class TerminController : ControllerBase
     {
         private readonly BazaContext baza;
+        private readonly ObvestilniPredal? obvestila;
 
-        public TerminController(BazaContext _baza)
+        public TerminController(BazaContext _baza, ObvestilniPredal? _obvestila = null)
         {
             this.baza = _baza;
+            obvestila = _obvestila;
         }
 
         [HttpGet("")]
@@ -176,6 +178,8 @@ namespace RGIS_Gledalisce.Controllers
         public async Task<IActionResult> SpremeniTermin(
     int id, SpremembaTerminaZahteva vnos)
         {
+            await using var transakcija = await baza.Database.BeginTransactionAsync();
+
             var termin = await baza.Termini.FindAsync(id);
 
             if (termin == null)
@@ -190,9 +194,9 @@ namespace RGIS_Gledalisce.Controllers
 
             string[] formati =
             {
-                "yyyy-MM-ddTHH:mm",
-                "yyyy-MM-ddTHH:mm:ss"
-            };
+        "yyyy-MM-ddTHH:mm",
+        "yyyy-MM-ddTHH:mm:ss"
+    };
 
             if (!DateTime.TryParseExact(vnos.Zacetek, formati,
                 CultureInfo.InvariantCulture,
@@ -219,16 +223,55 @@ namespace RGIS_Gledalisce.Controllers
                 return Conflict("Dvorana je v tem terminu ze zasedena.");
             }
 
+            if (termin.Zacetek == zacetek)
+            {
+                return Ok(termin);
+            }
+
+            DateTime stariZacetek = termin.Zacetek;
+
+            var prejemniki = await PrejemnikiObvestila(id);
+
+            var karte = await baza.KupljeneKarte
+                .Where(k => k.TerminId == id && !k.Preklicana)
+                .ToListAsync();
+
+            foreach (var karta in karte)
+            {
+                karta.Zacetek = zacetek;
+            }
+
             termin.Zacetek = zacetek;
+
             await baza.SaveChangesAsync();
+            await transakcija.CommitAsync();
+
+            foreach (string email in prejemniki)
+            {
+                obvestila?.Poslji(email, id, predstava.Ime,
+                    stariZacetek, zacetek);
+            }
 
             return Ok(termin);
         }
-
+        private async Task<List<string>> PrejemnikiObvestila(int id)
+        {
+            return await (
+                from karta in baza.KupljeneKarte
+                join nakup in baza.Nakupi
+                    on karta.NakupId equals nakup.Id
+                join uporabnik in baza.Uporabniki
+                    on nakup.UporabnikId equals (int?)uporabnik.Id
+                where karta.TerminId == id && !karta.Preklicana
+                select uporabnik.Email
+            ).Distinct().ToListAsync();
+        }
         [Authorize(Roles = "Administrator")]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> OdpovejTermin(int id)
         {
+            await using var transakcija = await baza.Database.BeginTransactionAsync();
+
             var termin = await baza.Termini.FindAsync(id);
 
             if (termin == null)
@@ -241,6 +284,19 @@ namespace RGIS_Gledalisce.Controllers
                 return Conflict("Termin je ze odpovedan.");
             }
 
+            var predstava = await baza.Predstave.FindAsync(termin.PredstavaId);
+
+            var prejemniki = await PrejemnikiObvestila(id);
+
+            var karte = await baza.KupljeneKarte
+                .Where(k => k.TerminId == id && !k.Preklicana)
+                .ToListAsync();
+
+            foreach (var karta in karte)
+            {
+                karta.Preklicana = true;
+            }
+
             termin.Odpovedan = true;
 
             var rezervacije = await baza.ZacasneRezervacije
@@ -250,6 +306,13 @@ namespace RGIS_Gledalisce.Controllers
             baza.ZacasneRezervacije.RemoveRange(rezervacije);
 
             await baza.SaveChangesAsync();
+            await transakcija.CommitAsync();
+
+            foreach (string email in prejemniki)
+            {
+                obvestila?.Poslji(email, id, predstava?.Ime ?? "Predstava",
+                    termin.Zacetek, null);
+            }
 
             return Ok(termin);
         }

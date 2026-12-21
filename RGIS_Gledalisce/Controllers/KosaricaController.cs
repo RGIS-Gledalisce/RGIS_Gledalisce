@@ -41,6 +41,7 @@ namespace RGIS_Gledalisce.Controllers
                 where rezervacija.UporabnikId == uporabnikId
                     && rezervacija.PotekaOb > zdaj
                     && termin.Zacetek > zdaj
+                    && !termin.Odpovedan
                     && predstava.Aktivna
                 orderby termin.Zacetek, rezervacija.Vrsta, rezervacija.Sedez
                 select new
@@ -164,7 +165,10 @@ namespace RGIS_Gledalisce.Controllers
             }
 
             DateTime zdaj = DateTime.Now;
-
+            if (termin.Odpovedan)
+            {
+                return Conflict("Termin je odpovedan.");
+            }
             if (termin.Zacetek <= zdaj)
             {
                 return Conflict("Termin je ze potekel.");
