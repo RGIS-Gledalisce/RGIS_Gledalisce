@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{base_url}}/api/placilo"
+method: POST
+body:
+  type: json
+  content: "{\n    \"imetnikKartice\": \"Testni uporabnik\",\n    \"stevilkaKartice\": \"4111111111111111\",\n    \"datumVeljavnosti\": \"12/2099\",\n    \"cvv\": \"123\"\n}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("POST - Placilo po odpovedi termina", function () {
+          pm.response.to.have.status(400);
+
+      });
+    language: text/javascript
+order: 21000

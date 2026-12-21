@@ -149,6 +149,9 @@ namespace RGIS_Gledalisce.Migrations
                     b.Property<int>("Kapaciteta")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("Odpovedan")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("PredstavaId")
                         .HasColumnType("INTEGER");
 

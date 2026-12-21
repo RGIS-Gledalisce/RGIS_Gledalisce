@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{base_url}}/api/karte/moje"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("GET - Kupljene karte po odpovedi termina", function () {
+          pm.response.to.have.status(200);
+          const k = pm.response.json().filter(x => x.nakupId === Number(pm.collectionVariables.get("termin_35_nakup_id")));
+          pm.expect(k).to.have.lengthOf(2);
+          k.forEach(x => {
+              pm.expect(x.preklicana).to.eql(true);
+              pm.expect(x.zacetek).to.eql(pm.collectionVariables.get("termin_35_novi_datum"));
+          });
+      });
+    language: text/javascript
+order: 19000

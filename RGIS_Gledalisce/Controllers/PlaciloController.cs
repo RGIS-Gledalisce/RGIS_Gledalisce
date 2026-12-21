@@ -103,7 +103,7 @@ namespace RGIS_Gledalisce.Controllers
                     var termin = await baza.Termini.FindAsync(
                         skupina.Key);
 
-                    if (termin == null || termin.Zacetek <= zdaj)
+                    if (termin == null || termin.Odpovedan || termin.Zacetek <= zdaj)
                     {
                         return Conflict("Termin ni vec na voljo.");
                     }

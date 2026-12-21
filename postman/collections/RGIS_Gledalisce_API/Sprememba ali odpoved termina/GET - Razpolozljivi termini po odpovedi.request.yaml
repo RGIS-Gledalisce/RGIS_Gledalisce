@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/api/termin/predstava/{{predstava_35_id}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Seznam terminov je dostopen", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Odpovedani termin ni vec na voljo", function () {
+          var termini = pm.response.json();
+
+          var termin = termini.find(t =>
+              t.id === Number(pm.collectionVariables.get("termin_35_id"))
+          );
+
+          pm.expect(termin).to.be.undefined;
+      });
+    language: text/javascript
+order: 16000

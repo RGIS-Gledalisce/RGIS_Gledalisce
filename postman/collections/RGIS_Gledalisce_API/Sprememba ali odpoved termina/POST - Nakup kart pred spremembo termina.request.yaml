@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/api/placilo"
+method: POST
+body:
+  type: json
+  content: "{\n    \"imetnikKartice\": \"Testni uporabnik\",\n    \"stevilkaKartice\": \"4111111111111111\",\n    \"datumVeljavnosti\": \"12/2099\",\n    \"cvv\": \"123\"\n}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("POST - Nakup kart pred spremembo termina", function () {
+          pm.response.to.have.status(200);
+          const n = pm.response.json();
+          pm.expect(n.placiloUspesno).to.eql(true);
+          pm.expect(n.simulirano).to.eql(true);
+          pm.expect(n.steviloKart).to.eql(2);
+          pm.collectionVariables.set("termin_35_nakup_id", n.nakupId);
+      });
+    language: text/javascript
+order: 7000

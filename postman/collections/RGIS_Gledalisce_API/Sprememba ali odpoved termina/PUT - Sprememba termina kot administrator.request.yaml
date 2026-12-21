@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{base_url}}/api/termin/{{termin_35_id}}"
+method: PUT
+body:
+  type: json
+  content: "{\r\n    \"zacetek\": \"{{termin_35_novi_datum}}\"\r\n}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Administrator lahko spremeni termin", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Datum in ura sta pravilno spremenjena", function () {
+          var termin = pm.response.json();
+
+          pm.expect(termin.id).to.eql(
+              Number(pm.collectionVariables.get("termin_35_id"))
+          );
+
+          pm.expect(termin.zacetek).to.eql(
+              pm.collectionVariables.get("termin_35_novi_datum")
+          );
+
+          pm.expect(termin.odpovedan).to.eql(false);
+      });
+    language: text/javascript
+order: 9000

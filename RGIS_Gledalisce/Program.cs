@@ -19,6 +19,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<TestniPredal>();
 builder.Services.AddSingleton<PotrditveniPredal>();
+builder.Services.AddSingleton<ObvestilniPredal>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -87,6 +88,17 @@ if (app.Environment.IsDevelopment())
         app.MapGet("/api/testni-predal/potrditve", (HttpContext http, string email, PotrditveniPredal predal) =>
         {
             http.Response.Headers.CacheControl = "no-store";
+            if (http.Request.Headers["X-Testni-Kljuc"] != kljuc)
+            {
+                return Results.Unauthorized();
+            }
+
+            return Results.Ok(predal.Preberi(email));
+        });
+        app.MapGet("/api/testni-predal/termini", (HttpContext http, string email, ObvestilniPredal predal) =>
+        {
+            http.Response.Headers.CacheControl = "no-store";
+
             if (http.Request.Headers["X-Testni-Kljuc"] != kljuc)
             {
                 return Results.Unauthorized();
