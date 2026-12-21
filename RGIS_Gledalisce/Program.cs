@@ -18,6 +18,7 @@ builder.Services.AddControllers();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<TestniPredal>();
+builder.Services.AddSingleton<PotrditveniPredal>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -80,6 +81,18 @@ if (app.Environment.IsDevelopment())
             }
 
             return Results.Ok(new { koda = predal.Preberi(email.Trim().ToLowerInvariant()) });
+        });
+
+        // Potrditvena e-sporocila o nakupu (28 Potrditev nakupa)
+        app.MapGet("/api/testni-predal/potrditve", (HttpContext http, string email, PotrditveniPredal predal) =>
+        {
+            http.Response.Headers.CacheControl = "no-store";
+            if (http.Request.Headers["X-Testni-Kljuc"] != kljuc)
+            {
+                return Results.Unauthorized();
+            }
+
+            return Results.Ok(predal.Preberi(email));
         });
     }
 }

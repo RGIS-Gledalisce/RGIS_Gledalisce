@@ -17,10 +17,13 @@ namespace RGIS_Gledalisce.Controllers
     public class PlaciloController : ControllerBase
     {
         private readonly BazaContext baza;
+        private readonly PotrditveniPredal? potrditve;
 
-        public PlaciloController(BazaContext _baza)
+        public PlaciloController(BazaContext _baza,
+            PotrditveniPredal? _potrditve = null)
         {
             baza = _baza;
+            potrditve = _potrditve;
         }
 
         [HttpPost]
@@ -63,8 +66,10 @@ namespace RGIS_Gledalisce.Controllers
                 await using var transakcija =
                     await baza.Database.BeginTransactionAsync();
 
-                if (!await baza.Uporabniki.AnyAsync(u =>
-                    u.Id == uporabnikId && u.Aktiven))
+                var kupec = await baza.Uporabniki.FirstOrDefaultAsync(u =>
+                    u.Id == uporabnikId && u.Aktiven);
+
+                if (kupec == null)
                 {
                     return Unauthorized();
                 }
@@ -202,6 +207,9 @@ namespace RGIS_Gledalisce.Controllers
                 await baza.SaveChangesAsync();
                 await transakcija.CommitAsync();
 
+                // 28 Potrditev nakupa: e-posta se poslje samo po uspesnem placilu
+                potrditve?.Poslji(kupec.Email, nakup);
+
                 return Ok(new
                 {
                     Sporocilo = "Placilo je uspesno.",
@@ -210,7 +218,9 @@ namespace RGIS_Gledalisce.Controllers
                     NakupId = nakup.Id,
                     nakup.DatumNakupa,
                     nakup.Skupaj,
-                    SteviloKart = nakup.Karte.Count
+                    SteviloKart = nakup.Karte.Count,
+                    Potrditev = PotrditevNakupa.Povzetek(nakup),
+                    PotrditevPoslana = potrditve != null
                 });
             }
             catch (DbUpdateException)
