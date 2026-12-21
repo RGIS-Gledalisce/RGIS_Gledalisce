@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/api/kosarica/{{termin_25_id}}"
+method: PUT
+body:
+  type: json
+  content: "{\r\n    \"sedezi\": [\r\n        {\r\n            \"vrsta\": 1,\r\n            \"sedez\": 1,\r\n            \"vrstaKarte\": \"študentska\"\r\n        },\r\n        {\r\n            \"vrsta\": 3,\r\n            \"sedez\": 1,\r\n            \"vrstaKarte\": \"otroška\"\r\n        }\r\n    ]\r\n}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Popusti in skupni znesek so pravilno izracunani", function () {
+          pm.response.to.have.status(200);
+
+          var kosarica = pm.response.json();
+
+          pm.expect(kosarica.karte[0].cena).to.eql(20.80);
+          pm.expect(kosarica.karte[1].cena).to.eql(10);
+          pm.expect(kosarica.skupaj).to.eql(30.80);
+      });
+    language: text/javascript
+order: 8000

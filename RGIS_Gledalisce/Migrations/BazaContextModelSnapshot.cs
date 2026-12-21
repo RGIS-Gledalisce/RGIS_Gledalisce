@@ -17,6 +17,86 @@ namespace RGIS_Gledalisce.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("RGIS_Gledalisce.Models.KupljenaKarta", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Cena")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Dvorana")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ImePredstave")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Koda")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("NakupId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Preklicana")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Sedez")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("TerminId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UporabljenaOb")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Vrsta")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("VrstaKarte")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Zacetek")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Koda")
+                        .IsUnique();
+
+                    b.HasIndex("NakupId");
+
+                    b.HasIndex("TerminId");
+
+                    b.ToTable("KupljeneKarte");
+                });
+
+            modelBuilder.Entity("RGIS_Gledalisce.Models.Nakup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DatumNakupa")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Skupaj")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("UporabnikId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UporabnikId");
+
+                    b.ToTable("Nakupi");
+                });
+
             modelBuilder.Entity("RGIS_Gledalisce.Models.Predstava", b =>
                 {
                     b.Property<int>("Id")
@@ -249,6 +329,12 @@ namespace RGIS_Gledalisce.Migrations
                     b.Property<int>("Vrsta")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("VrstaKarte")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("redna");
+
                     b.HasKey("Id");
 
                     b.HasIndex("UporabnikId");
@@ -282,6 +368,28 @@ namespace RGIS_Gledalisce.Migrations
                     b.ToTable("ZasedeniSedezi");
                 });
 
+            modelBuilder.Entity("RGIS_Gledalisce.Models.KupljenaKarta", b =>
+                {
+                    b.HasOne("RGIS_Gledalisce.Models.Nakup", null)
+                        .WithMany("Karte")
+                        .HasForeignKey("NakupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RGIS_Gledalisce.Models.Termin", null)
+                        .WithMany()
+                        .HasForeignKey("TerminId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("RGIS_Gledalisce.Models.Nakup", b =>
+                {
+                    b.HasOne("RGIS_Gledalisce.Models.Uporabnik", null)
+                        .WithMany()
+                        .HasForeignKey("UporabnikId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
             modelBuilder.Entity("RGIS_Gledalisce.Models.Termin", b =>
                 {
                     b.HasOne("RGIS_Gledalisce.Models.Predstava", null)
@@ -313,6 +421,11 @@ namespace RGIS_Gledalisce.Migrations
                         .HasForeignKey("TerminId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("RGIS_Gledalisce.Models.Nakup", b =>
+                {
+                    b.Navigation("Karte");
                 });
 #pragma warning restore 612, 618
         }

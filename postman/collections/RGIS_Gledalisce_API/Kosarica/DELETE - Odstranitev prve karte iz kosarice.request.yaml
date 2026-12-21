@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{base_url}}/api/kosarica/{{karta_25_prva_id}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Karta je odstranjena in skupni znesek posodobljen", function () {
+          pm.response.to.have.status(200);
+
+          var kosarica = pm.response.json();
+
+          pm.expect(kosarica.steviloKart).to.eql(1);
+          pm.expect(kosarica.skupaj).to.eql(10);
+          pm.expect(kosarica.placiloMogoce).to.eql(true);
+      });
+    language: text/javascript
+order: 9000

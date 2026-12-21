@@ -250,5 +250,60 @@ namespace RGIS_Gledalisce.Tests
 
             Assert.IsTrue(seznam[0].Ogledi > seznam[1].Ogledi);     // preveri če gre od največ ogledov proti najmanj
         }
+
+        [TestMethod]
+        public async Task Test_PodrobnostiPredstave_VrnePravo()
+        {
+            var options = new DbContextOptionsBuilder<BazaContext>()
+               .UseInMemoryDatabase(Guid.NewGuid().ToString())
+               .Options;
+
+            using var baza = new BazaContext(options);
+            var controller = new PredstavaController(baza);
+
+            var zahteva = new PredstavaZahteva
+            {
+                Ime = "Fantom iz opere",
+                Opis = "Opis druge predstave",
+                Zanr = "Drama",
+                Reziser = "Marcel Mili",
+                Dolzina = 160,
+                Zacetek = new DateTime(2026, 12, 17)
+            };
+            var novaPredstavaObj = await controller.DodajPredstavo(zahteva) as OkObjectResult;
+            var novaPredstava = novaPredstavaObj.Value as Predstava;
+
+            var pridobljenaPredstavaObj = await controller.PodrobnostiPredstave(novaPredstava.Id) as OkObjectResult;
+            var pridobljenaPredstava = pridobljenaPredstavaObj.Value as Predstava;
+
+            Assert.AreEqual(novaPredstava, pridobljenaPredstava);
+        }
+
+        [TestMethod]
+        public async Task Test_PodrobnostiPredstave_VrneNapacno()
+        {
+            var options = new DbContextOptionsBuilder<BazaContext>()
+               .UseInMemoryDatabase(Guid.NewGuid().ToString())
+               .Options;
+
+            using var baza = new BazaContext(options);
+            var controller = new PredstavaController(baza);
+
+            var zahteva = new PredstavaZahteva
+            {
+                Ime = "Fantom iz opere",
+                Opis = "Opis druge predstave",
+                Zanr = "Drama",
+                Reziser = "Marcel Mili",
+                Dolzina = 160,
+                Zacetek = new DateTime(2026, 12, 17)
+            };
+            var novaPredstavaObj = await controller.DodajPredstavo(zahteva) as OkObjectResult;
+            var novaPredstava = novaPredstavaObj.Value as Predstava;
+
+            var pridobljenaPredstavaObj = await controller.PodrobnostiPredstave(20000);
+
+            Assert.IsInstanceOfType<NotFoundObjectResult>(pridobljenaPredstavaObj);
+        }
     }
 }

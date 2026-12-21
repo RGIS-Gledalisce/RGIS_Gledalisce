@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava"
+method: POST
+body:
+  type: json
+  content: "{\r\n    \"email\": \"{{placilo_email}}\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Testni kupec je prijavljen", function () {
+          pm.response.to.have.status(200);
+
+          var uporabnik = pm.response.json();
+
+          pm.expect(uporabnik.vloga).to.eql("Uporabnik");
+          pm.expect(uporabnik.email).to.eql(
+              pm.collectionVariables.get("placilo_email")
+          );
+      });
+    language: text/javascript
+order: 5000

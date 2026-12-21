@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{base_url}}/api/kosarica"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Kosarica vsebuje obe karti in pravilne cene", function () {
+          pm.response.to.have.status(200);
+
+          var kosarica = pm.response.json();
+
+          pm.expect(kosarica.steviloKart).to.eql(2);
+          pm.expect(kosarica.karte[0].cena).to.eql(26);
+          pm.expect(kosarica.karte[1].cena).to.eql(20);
+          pm.expect(kosarica.skupaj).to.eql(46);
+          pm.expect(kosarica.placiloMogoce).to.eql(true);
+
+          pm.collectionVariables.set("karta_25_prva_id", kosarica.karte[0].id);
+          pm.collectionVariables.set("karta_25_druga_id", kosarica.karte[1].id);
+      });
+    language: text/javascript
+order: 7000

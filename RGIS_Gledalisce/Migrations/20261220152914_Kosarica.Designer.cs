@@ -11,8 +11,8 @@ using RGIS_Gledalisce.Data;
 namespace RGIS_Gledalisce.Migrations
 {
     [DbContext(typeof(BazaContext))]
-    [Migration("20261220140807_SpremembaOdpovedTermina")]
-    partial class SpremembaOdpovedTermina
+    [Migration("20261220152914_Kosarica")]
+    partial class Kosarica
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -70,9 +70,6 @@ namespace RGIS_Gledalisce.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Kapaciteta")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("Odpovedan")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("PredstavaId")
@@ -251,6 +248,12 @@ namespace RGIS_Gledalisce.Migrations
 
                     b.Property<int>("Vrsta")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("VrstaKarte")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("redna");
 
                     b.HasKey("Id");
 

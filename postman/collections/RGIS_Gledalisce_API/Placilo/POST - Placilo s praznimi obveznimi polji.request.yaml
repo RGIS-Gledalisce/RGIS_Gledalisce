@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{base_url}}/api/placilo"
+method: POST
+body:
+  type: json
+  content: "{\r\n    \"imetnikKartice\": \"\",\r\n    \"stevilkaKartice\": \"\",\r\n    \"datumVeljavnosti\": \"\",\r\n    \"cvv\": \"\"\r\n}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Placilo brez obveznih podatkov je zavrnjeno", function () {
+          pm.response.to.have.status(400);
+          pm.expect(pm.response.text()).to.include(
+              "Izpolni vsa obvezna polja."
+          );
+      });
+    language: text/javascript
+order: 12000

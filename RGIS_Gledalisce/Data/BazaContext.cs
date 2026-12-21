@@ -23,6 +23,10 @@ namespace RGIS_Gledalisce.Data
 
         public DbSet<ZacasnaRezervacija> ZacasneRezervacije { get; set; }
 
+        public DbSet<Nakup> Nakupi { get; set; }
+
+        public DbSet<KupljenaKarta> KupljeneKarte { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Uporabnik>()
@@ -57,6 +61,10 @@ namespace RGIS_Gledalisce.Data
                 .IsUnique();
 
             modelBuilder.Entity<ZacasnaRezervacija>()
+                .Property(r => r.VrstaKarte)
+                .HasDefaultValue("redna");
+
+            modelBuilder.Entity<ZacasnaRezervacija>()
                 .HasOne<Termin>()
                 .WithMany()
                 .HasForeignKey(r => r.TerminId);
@@ -65,6 +73,28 @@ namespace RGIS_Gledalisce.Data
                 .HasOne<Uporabnik>()
                 .WithMany()
                 .HasForeignKey(r => r.UporabnikId);
+
+            modelBuilder.Entity<Nakup>()
+                .HasOne<Uporabnik>()
+                .WithMany()
+                .HasForeignKey(n => n.UporabnikId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<Nakup>()
+                .HasMany(n => n.Karte)
+                .WithOne()
+                .HasForeignKey(k => k.NakupId);
+
+            // Vsaka karta ima svojo unikatno kodo (QR koda e-karte)
+            modelBuilder.Entity<KupljenaKarta>()
+                .HasIndex(k => k.Koda)
+                .IsUnique();
+
+            modelBuilder.Entity<KupljenaKarta>()
+                .HasOne<Termin>()
+                .WithMany()
+                .HasForeignKey(k => k.TerminId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             // Postavitev dvoran (razlicno stevilo sedezev po vrstah)
             modelBuilder.Entity<VrstaDvorane>().HasData(

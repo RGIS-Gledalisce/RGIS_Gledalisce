@@ -154,6 +154,18 @@ namespace RGIS_Gledalisce.Controllers
             novTermin.Zacetek = zacetek;
             novTermin.Dvorana = dvorana;
 
+            // Kapaciteta je stevilo sedezev v dvorani (ce postavitev obstaja)
+            string dvoranaMale = dvorana.ToLower();
+
+            int steviloSedezev = await baza.VrsteDvoran
+                .Where(v => v.Dvorana.ToLower() == dvoranaMale)
+                .SumAsync(v => v.SteviloSedezev);
+
+            if (steviloSedezev > 0)
+            {
+                novTermin.Kapaciteta = steviloSedezev;
+            }
+
             baza.Termini.Add(novTermin);
             await baza.SaveChangesAsync();
 
