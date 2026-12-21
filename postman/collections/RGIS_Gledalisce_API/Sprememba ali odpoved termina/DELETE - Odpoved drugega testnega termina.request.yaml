@@ -15,4 +15,4 @@ scripts:
           );
       });
     language: text/javascript
-order: 15000
+order: 25000

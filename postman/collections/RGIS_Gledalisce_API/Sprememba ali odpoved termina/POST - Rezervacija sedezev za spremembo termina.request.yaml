@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{base_url}}/api/termin/{{termin_35_id}}/rezervacija"
+method: POST
+body:
+  type: json
+  content: "{\n    \"sedezi\": [\n        {\n            \"vrsta\": 1,\n            \"sedez\": 1\n        },\n        {\n            \"vrsta\": 3,\n            \"sedez\": 1\n        }\n    ]\n}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("POST - Rezervacija sedezev za spremembo termina", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.json().steviloSedezev).to.eql(2);
+      });
+    language: text/javascript
+order: 6000

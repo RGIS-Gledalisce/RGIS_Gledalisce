@@ -11,4 +11,4 @@ scripts:
           pm.response.to.have.status(403);
       });
     language: text/javascript
-order: 12000
+order: 22000

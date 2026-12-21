@@ -9248,16 +9248,30 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "var datum = new Date();",
-                  "datum.setDate(datum.getDate() + 15);",
+                  "pm.sendRequest(pm.variables.get(\"base_url\") + \"/api/termin\", function (err, res) {",
+                  "    if (err || res.code !== 200) {",
+                  "        throw new Error(\"Sporeda ni mogoce pridobiti.\");",
+                  "    }",
                   "",
-                  "pm.collectionVariables.set(\"termin_35_stari_datum\",",
-                  "    datum.toISOString().slice(0, 19));",
+                  "    const zasedeni = res.json().map(t => t.zacetek.slice(0, 10));",
+                  "    const datum = new Date();",
+                  "    datum.setUTCDate(datum.getUTCDate() + 30);",
+                  "    datum.setUTCHours(19, 0, 0, 0);",
                   "",
-                  "datum.setDate(datum.getDate() + 1);",
+                  "    while (zasedeni.includes(datum.toISOString().slice(0, 10))) {",
+                  "        datum.setUTCDate(datum.getUTCDate() + 1);",
+                  "    }",
                   "",
-                  "pm.collectionVariables.set(\"termin_35_novi_datum\",",
-                  "    datum.toISOString().slice(0, 19));"
+                  "    pm.collectionVariables.set(\"termin_35_stari_datum\", datum.toISOString().slice(0, 19));",
+                  "",
+                  "    datum.setUTCDate(datum.getUTCDate() + 1);",
+                  "",
+                  "    while (zasedeni.includes(datum.toISOString().slice(0, 10))) {",
+                  "        datum.setUTCDate(datum.getUTCDate() + 1);",
+                  "    }",
+                  "",
+                  "    pm.collectionVariables.set(\"termin_35_novi_datum\", datum.toISOString().slice(0, 19));",
+                  "});"
                 ]
               }
             },
@@ -9301,6 +9315,226 @@
                 "api",
                 "termin"
               ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Registracija kupca za spremembo termina",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"termin_35_kupec_email\", \"termin35-\" + pm.variables.replaceIn(\"{{$guid}}\") + \"@example.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"POST - Registracija kupca za spremembo termina\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    pm.expect(pm.response.json().email).to.eql(pm.collectionVariables.get(\"termin_35_kupec_email\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/registracija",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "registracija"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"ime\": \"Test\",\n    \"priimek\": \"Kupec\",\n    \"email\": \"{{termin_35_kupec_email}}\",\n    \"geslo\": \"{{user_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Prijava kupca za spremembo termina",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"POST - Prijava kupca za spremembo termina\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().vloga).to.eql(\"Uporabnik\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{termin_35_kupec_email}}\",\n    \"geslo\": \"{{user_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Rezervacija sedezev za spremembo termina",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"POST - Rezervacija sedezev za spremembo termina\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().steviloSedezev).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin/{{termin_35_id}}/rezervacija",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "{{termin_35_id}}",
+                "rezervacija"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"sedezi\": [\n        {\n            \"vrsta\": 1,\n            \"sedez\": 1\n        },\n        {\n            \"vrsta\": 3,\n            \"sedez\": 1\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Nakup kart pred spremembo termina",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"POST - Nakup kart pred spremembo termina\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const n = pm.response.json();",
+                  "    pm.expect(n.placiloUspesno).to.eql(true);",
+                  "    pm.expect(n.simulirano).to.eql(true);",
+                  "    pm.expect(n.steviloKart).to.eql(2);",
+                  "    pm.collectionVariables.set(\"termin_35_nakup_id\", n.nakupId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/placilo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "placilo"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"imetnikKartice\": \"Testni uporabnik\",\n    \"stevilkaKartice\": \"4111111111111111\",\n    \"datumVeljavnosti\": \"12/2099\",\n    \"cvv\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Prijava administratorja po nakupu kart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"POST - Prijava administratorja po nakupu kart\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().vloga).to.eql(\"Administrator\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"admin@example.com\",\n    \"geslo\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
           "response": []
@@ -9402,6 +9636,56 @@
               "path": [
                 "api",
                 "termin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Obvestilo kupcu o spremembi termina",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GET - Obvestilo kupcu o spremembi termina\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const o = pm.response.json();",
+                  "    pm.expect(o).to.have.lengthOf(1);",
+                  "    pm.expect(o[0].terminId).to.eql(Number(pm.collectionVariables.get(\"termin_35_id\")));",
+                  "    pm.expect(o[0].prejemnik).to.eql(pm.collectionVariables.get(\"termin_35_kupec_email\"));",
+                  "    pm.expect(o[0].stariZacetek).to.eql(pm.collectionVariables.get(\"termin_35_stari_datum\"));",
+                  "    pm.expect(o[0].noviZacetek).to.eql(pm.collectionVariables.get(\"termin_35_novi_datum\"));",
+                  "    pm.expect(o[0].odpovedan).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Testni-Kljuc",
+                "value": "{{predal_kljuc}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/testni-predal/termini?email={{termin_35_kupec_email}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "testni-predal",
+                "termini"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "{{termin_35_kupec_email}}"
+                }
               ]
             }
           },
@@ -9546,6 +9830,55 @@
           "response": []
         },
         {
+          "name": "GET - Obvestilo kupcu o odpovedi termina",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GET - Obvestilo kupcu o odpovedi termina\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const o = pm.response.json();",
+                  "    pm.expect(o).to.have.lengthOf(2);",
+                  "    pm.expect(o[1].terminId).to.eql(Number(pm.collectionVariables.get(\"termin_35_id\")));",
+                  "    pm.expect(o[1].odpovedan).to.eql(true);",
+                  "    pm.expect(o[1].stariZacetek).to.eql(pm.collectionVariables.get(\"termin_35_novi_datum\"));",
+                  "    pm.expect(o[1].noviZacetek).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Testni-Kljuc",
+                "value": "{{predal_kljuc}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/testni-predal/termini?email={{termin_35_kupec_email}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "testni-predal",
+                "termini"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "{{termin_35_kupec_email}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "GET - Razpolozljivi termini po odpovedi",
           "event": [
             {
@@ -9642,7 +9975,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"email\": \"test@example.com\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+              "raw": "{\r\n    \"email\": \"{{termin_35_kupec_email}}\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9658,6 +9991,128 @@
                 "api",
                 "prijava"
               ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Kupljene karte po odpovedi termina",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GET - Kupljene karte po odpovedi termina\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const k = pm.response.json().filter(x => x.nakupId === Number(pm.collectionVariables.get(\"termin_35_nakup_id\")));",
+                  "    pm.expect(k).to.have.lengthOf(2);",
+                  "    k.forEach(x => {",
+                  "        pm.expect(x.preklicana).to.eql(true);",
+                  "        pm.expect(x.zacetek).to.eql(pm.collectionVariables.get(\"termin_35_novi_datum\"));",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/karte/moje",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "karte",
+                "moje"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Rezervacija odpovedanega termina",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"POST - Rezervacija odpovedanega termina\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin/{{termin_35_id}}/rezervacija",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "{{termin_35_id}}",
+                "rezervacija"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"sedezi\": [\n        {\n            \"vrsta\": 1,\n            \"sedez\": 1\n        },\n        {\n            \"vrsta\": 3,\n            \"sedez\": 1\n        }\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Placilo po odpovedi termina",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"POST - Placilo po odpovedi termina\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/placilo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "placilo"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"imetnikKartice\": \"Testni uporabnik\",\n    \"stevilkaKartice\": \"4111111111111111\",\n    \"datumVeljavnosti\": \"12/2099\",\n    \"cvv\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
           "response": []

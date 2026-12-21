@@ -18,4 +18,4 @@ scripts:
           pm.expect(termin).to.be.undefined;
       });
     language: text/javascript
-order: 9000
+order: 16000

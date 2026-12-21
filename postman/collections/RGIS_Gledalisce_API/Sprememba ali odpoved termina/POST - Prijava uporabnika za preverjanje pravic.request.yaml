@@ -3,7 +3,7 @@ url: "{{base_url}}/api/prijava"
 method: POST
 body:
   type: json
-  content: "{\r\n    \"email\": \"test@example.com\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}"
+  content: "{\r\n    \"email\": \"{{termin_35_kupec_email}}\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}"
 scripts:
   - type: afterResponse
     code: |-
@@ -12,4 +12,4 @@ scripts:
           pm.expect(pm.response.json().vloga).to.eql("Uporabnik");
       });
     language: text/javascript
-order: 11000
+order: 18000

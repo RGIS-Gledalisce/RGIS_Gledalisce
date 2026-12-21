@@ -24,4 +24,4 @@ scripts:
           pm.expect(termin.odpovedan).to.eql(false);
       });
     language: text/javascript
-order: 5000
+order: 10000

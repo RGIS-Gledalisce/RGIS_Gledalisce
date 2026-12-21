@@ -7,16 +7,30 @@ body:
 scripts:
   - type: beforeRequest
     code: |-
-      var datum = new Date();
-      datum.setDate(datum.getDate() + 15);
+      pm.sendRequest(pm.variables.get("base_url") + "/api/termin", function (err, res) {
+          if (err || res.code !== 200) {
+              throw new Error("Sporeda ni mogoce pridobiti.");
+          }
 
-      pm.collectionVariables.set("termin_35_stari_datum",
-          datum.toISOString().slice(0, 19));
+          const zasedeni = res.json().map(t => t.zacetek.slice(0, 10));
+          const datum = new Date();
+          datum.setUTCDate(datum.getUTCDate() + 30);
+          datum.setUTCHours(19, 0, 0, 0);
 
-      datum.setDate(datum.getDate() + 1);
+          while (zasedeni.includes(datum.toISOString().slice(0, 10))) {
+              datum.setUTCDate(datum.getUTCDate() + 1);
+          }
 
-      pm.collectionVariables.set("termin_35_novi_datum",
-          datum.toISOString().slice(0, 19));
+          pm.collectionVariables.set("termin_35_stari_datum", datum.toISOString().slice(0, 19));
+
+          datum.setUTCDate(datum.getUTCDate() + 1);
+
+          while (zasedeni.includes(datum.toISOString().slice(0, 10))) {
+              datum.setUTCDate(datum.getUTCDate() + 1);
+          }
+
+          pm.collectionVariables.set("termin_35_novi_datum", datum.toISOString().slice(0, 19));
+      });
     language: text/javascript
   - type: afterResponse
     code: |-

@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{base_url}}/api/testni-predal/termini?email={{termin_35_kupec_email}}"
+method: GET
+headers:
+  - key: "X-Testni-Kljuc"
+    value: "{{predal_kljuc}}"
+queryParams:
+  - key: "email"
+    value: "{{termin_35_kupec_email}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("GET - Obvestilo kupcu o spremembi termina", function () {
+          pm.response.to.have.status(200);
+          const o = pm.response.json();
+          pm.expect(o).to.have.lengthOf(1);
+          pm.expect(o[0].terminId).to.eql(Number(pm.collectionVariables.get("termin_35_id")));
+          pm.expect(o[0].prejemnik).to.eql(pm.collectionVariables.get("termin_35_kupec_email"));
+          pm.expect(o[0].stariZacetek).to.eql(pm.collectionVariables.get("termin_35_stari_datum"));
+          pm.expect(o[0].noviZacetek).to.eql(pm.collectionVariables.get("termin_35_novi_datum"));
+          pm.expect(o[0].odpovedan).to.eql(false);
+      });
+    language: text/javascript
+order: 11000

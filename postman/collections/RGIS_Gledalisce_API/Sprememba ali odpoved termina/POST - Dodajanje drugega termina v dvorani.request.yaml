@@ -17,4 +17,4 @@ scripts:
           pm.collectionVariables.set("termin_35_drugi_id", termin.id);
       });
     language: text/javascript
-order: 6000
+order: 12000
