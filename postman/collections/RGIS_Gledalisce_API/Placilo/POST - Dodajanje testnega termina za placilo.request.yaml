@@ -1,0 +1,42 @@
+$kind: http-request
+url: "{{base_url}}/api/termin"
+method: POST
+body:
+  type: json
+  content: "{\r\n    \"predstavaId\": {{predstava_27_id}},\r\n    \"zacetek\": \"{{termin_27_datum}}\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      pm.sendRequest(pm.variables.get("base_url") + "/api/termin", function (err, res) {
+          if (err || res.code !== 200) {
+              throw new Error("Sporeda ni mogoce pridobiti.");
+          }
+
+          var termini = res.json();
+          var datum = new Date();
+
+          datum.setUTCDate(datum.getUTCDate() + 15);
+          datum.setUTCHours(19, 0, 0, 0);
+
+          while (termini.some(t =>
+              t.zacetek.slice(0, 10) === datum.toISOString().slice(0, 10)
+          )) {
+              datum.setUTCDate(datum.getUTCDate() + 1);
+          }
+
+          pm.collectionVariables.set("termin_27_datum", datum.toISOString().slice(0, 19));
+      });
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Testni termin je ustvarjen", function () {
+          pm.response.to.have.status(200);
+
+          var termin = pm.response.json();
+
+          pm.expect(termin.id).to.be.above(0);
+
+          pm.collectionVariables.set("termin_27_id", termin.id);
+      });
+    language: text/javascript
+order: 3000

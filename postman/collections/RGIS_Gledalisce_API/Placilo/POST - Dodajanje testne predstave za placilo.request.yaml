@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/api/predstava"
+method: POST
+body:
+  type: json
+  content: "{\r\n    \"ime\": \"Hamlet - placilo\",\r\n    \"opis\": \"Testna predstava\",\r\n    \"zanr\": \"Drama\",\r\n    \"reziser\": \"Test\",\r\n    \"dolzina\": 120,\r\n    \"cena\": 20,\r\n    \"zacetek\": \"{{$isoTimestamp}}\"\r\n}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Testna predstava je ustvarjena", function () {
+          pm.response.to.have.status(200);
+
+          var predstava = pm.response.json();
+
+          pm.expect(predstava.id).to.be.above(0);
+          pm.expect(predstava.cena).to.eql(20);
+
+          pm.collectionVariables.set("predstava_27_id", predstava.id);
+      });
+    language: text/javascript
+order: 2000

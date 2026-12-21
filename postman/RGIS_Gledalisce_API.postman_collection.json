@@ -4839,6 +4839,792 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Placilo",
+      "item": [
+        {
+          "name": "POST - Prijava administratorja za placilo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Administrator je prijavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().vloga).to.eql(\"Administrator\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"admin@example.com\",\r\n    \"geslo\": \"{{admin_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Dodajanje testne predstave za placilo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testna predstava je ustvarjena\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var predstava = pm.response.json();",
+                  "",
+                  "    pm.expect(predstava.id).to.be.above(0);",
+                  "    pm.expect(predstava.cena).to.eql(20);",
+                  "",
+                  "    pm.collectionVariables.set(\"predstava_27_id\", predstava.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"ime\": \"Hamlet - placilo\",\r\n    \"opis\": \"Testna predstava\",\r\n    \"zanr\": \"Drama\",\r\n    \"reziser\": \"Test\",\r\n    \"dolzina\": 120,\r\n    \"cena\": 20,\r\n    \"zacetek\": \"{{$isoTimestamp}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/predstava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "predstava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Dodajanje testnega termina za placilo",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest(pm.variables.get(\"base_url\") + \"/api/termin\", function (err, res) {",
+                  "    if (err || res.code !== 200) {",
+                  "        throw new Error(\"Sporeda ni mogoce pridobiti.\");",
+                  "    }",
+                  "",
+                  "    var termini = res.json();",
+                  "    var datum = new Date();",
+                  "",
+                  "    datum.setUTCDate(datum.getUTCDate() + 15);",
+                  "    datum.setUTCHours(19, 0, 0, 0);",
+                  "",
+                  "    while (termini.some(t =>",
+                  "        t.zacetek.slice(0, 10) === datum.toISOString().slice(0, 10)",
+                  "    )) {",
+                  "        datum.setUTCDate(datum.getUTCDate() + 1);",
+                  "    }",
+                  "",
+                  "    pm.collectionVariables.set(\"termin_27_datum\", datum.toISOString().slice(0, 19));",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testni termin je ustvarjen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var termin = pm.response.json();",
+                  "",
+                  "    pm.expect(termin.id).to.be.above(0);",
+                  "",
+                  "    pm.collectionVariables.set(\"termin_27_id\", termin.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"predstavaId\": {{predstava_27_id}},\r\n    \"zacetek\": \"{{termin_27_datum}}\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/termin",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Registracija uporabnika za placilo",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(",
+                  "    \"placilo_email\",",
+                  "    \"placilo-\" + pm.variables.replaceIn(\"{{$guid}}\") + \"@example.com\"",
+                  ");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testni kupec je registriran\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    pm.expect(pm.response.json().email).to.eql(",
+                  "        pm.collectionVariables.get(\"placilo_email\")",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"ime\": \"Test\",\r\n    \"priimek\": \"Kupec\",\r\n    \"email\": \"{{placilo_email}}\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/registracija",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "registracija"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Prijava uporabnika za placilo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testni kupec je prijavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var uporabnik = pm.response.json();",
+                  "",
+                  "    pm.expect(uporabnik.vloga).to.eql(\"Uporabnik\");",
+                  "    pm.expect(uporabnik.email).to.eql(",
+                  "        pm.collectionVariables.get(\"placilo_email\")",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"{{placilo_email}}\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Placilo prazne kosarice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Placilo prazne kosarice ni mogoce\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.text()).to.include(\"Kosarica je prazna.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"imetnikKartice\": \"Testni uporabnik\",\r\n    \"stevilkaKartice\": \"4111111111111111\",\r\n    \"datumVeljavnosti\": \"12/2099\",\r\n    \"cvv\": \"123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/placilo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "placilo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Rezervacija sedezev za placilo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Oba sedeza sta rezervirana za nakup\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().steviloSedezev).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"sedezi\": [\r\n        {\r\n            \"vrsta\": 1,\r\n            \"sedez\": 1\r\n        },\r\n        {\r\n            \"vrsta\": 3,\r\n            \"sedez\": 1\r\n        }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/termin/{{termin_27_id}}/rezervacija",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "{{termin_27_id}}",
+                "rezervacija"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT - Nastavitev vrst kart za placilo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Skupni znesek pred placilom je pravilen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var kosarica = pm.response.json();",
+                  "",
+                  "    pm.expect(kosarica.steviloKart).to.eql(2);",
+                  "    pm.expect(kosarica.skupaj).to.eql(30.80);",
+                  "    pm.expect(kosarica.placiloMogoce).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"sedezi\": [\r\n        {\r\n            \"vrsta\": 1,\r\n            \"sedez\": 1,\r\n            \"vrstaKarte\": \"študentska\"\r\n        },\r\n        {\r\n            \"vrsta\": 3,\r\n            \"sedez\": 1,\r\n            \"vrstaKarte\": \"otroška\"\r\n        }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/kosarica/{{termin_27_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "kosarica",
+                "{{termin_27_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Placilo z neveljavno stevilko kartice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Neveljavna stevilka kartice je zavrnjena\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.text()).to.include(",
+                  "        \"Neveljavna stevilka kartice.\"",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"imetnikKartice\": \"Testni uporabnik\",\r\n    \"stevilkaKartice\": \"4111111111111112\",\r\n    \"datumVeljavnosti\": \"12/2099\",\r\n    \"cvv\": \"123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/placilo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "placilo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Placilo s pretecenim datumom kartice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Pretecena kartica je zavrnjena\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.text()).to.include(",
+                  "        \"Neveljaven ali pretecen datum kartice.\"",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"imetnikKartice\": \"Testni uporabnik\",\r\n    \"stevilkaKartice\": \"4111111111111111\",\r\n    \"datumVeljavnosti\": \"01/2020\",\r\n    \"cvv\": \"123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/placilo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "placilo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Placilo z neveljavno varnostno kodo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Neveljavna varnostna koda je zavrnjena\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.text()).to.include(",
+                  "        \"Neveljavna varnostna koda.\"",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"imetnikKartice\": \"Testni uporabnik\",\r\n    \"stevilkaKartice\": \"4111111111111111\",\r\n    \"datumVeljavnosti\": \"12/2099\",\r\n    \"cvv\": \"12A\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/placilo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "placilo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Placilo s praznimi obveznimi polji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Placilo brez obveznih podatkov je zavrnjeno\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.text()).to.include(",
+                  "        \"Izpolni vsa obvezna polja.\"",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"imetnikKartice\": \"\",\r\n    \"stevilkaKartice\": \"\",\r\n    \"datumVeljavnosti\": \"\",\r\n    \"cvv\": \"\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/placilo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "placilo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Kosarica po neuspesnem placilu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Kosarica po neuspesnih placilih ostane nespremenjena\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var kosarica = pm.response.json();",
+                  "",
+                  "    pm.expect(kosarica.steviloKart).to.eql(2);",
+                  "    pm.expect(kosarica.karte).to.have.lengthOf(2);",
+                  "    pm.expect(kosarica.skupaj).to.eql(30.80);",
+                  "    pm.expect(kosarica.placiloMogoce).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/kosarica",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "kosarica"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Uspesno simulirano placilo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Simulirano placilo je uspesno\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var nakup = pm.response.json();",
+                  "",
+                  "    pm.expect(nakup.placiloUspesno).to.eql(true);",
+                  "    pm.expect(nakup.simulirano).to.eql(true);",
+                  "    pm.expect(nakup.nakupId).to.be.above(0);",
+                  "    pm.expect(nakup.steviloKart).to.eql(2);",
+                  "    pm.expect(nakup.skupaj).to.eql(30.80);",
+                  "",
+                  "    pm.expect(nakup).to.not.have.property(\"stevilkaKartice\");",
+                  "    pm.expect(nakup).to.not.have.property(\"cvv\");",
+                  "    pm.expect(nakup).to.not.have.property(\"datumVeljavnosti\");",
+                  "    pm.expect(nakup).to.not.have.property(\"imetnikKartice\");",
+                  "",
+                  "    pm.collectionVariables.set(\"nakup_27_id\", nakup.nakupId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"imetnikKartice\": \"Testni uporabnik\",\r\n    \"stevilkaKartice\": \"4111111111111111\",\r\n    \"datumVeljavnosti\": \"12/2099\",\r\n    \"cvv\": \"123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/placilo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "placilo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Kosarica po uspesnem placilu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Po uspesnem placilu je kosarica prazna\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var kosarica = pm.response.json();",
+                  "",
+                  "    pm.expect(kosarica.steviloKart).to.eql(0);",
+                  "    pm.expect(kosarica.karte).to.have.lengthOf(0);",
+                  "    pm.expect(kosarica.skupaj).to.eql(0);",
+                  "    pm.expect(kosarica.placiloMogoce).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/kosarica",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "kosarica"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Zasedenost sedezev po placilu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Kupljena sedeza sta zasedena\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var dvorana = pm.response.json();",
+                  "",
+                  "    var prvi = dvorana.vrste.find(v => v.vrsta === 1).sedezi.find(s => s.stevilka === 1);",
+                  "    var drugi = dvorana.vrste.find(v => v.vrsta === 3).sedezi.find(s => s.stevilka === 1);",
+                  "",
+                  "    pm.expect(prvi.zaseden).to.eql(true);",
+                  "    pm.expect(drugi.zaseden).to.eql(true);",
+                  "    pm.expect(prvi.rezerviran).to.eql(false);",
+                  "    pm.expect(drugi.rezerviran).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin/{{termin_27_id}}/dvorana",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "{{termin_27_id}}",
+                "dvorana"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Ponovno placilo po zakljucenem nakupu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ponovno placilo ni mogoce\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.text()).to.include(\"Kosarica je prazna.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"imetnikKartice\": \"Testni uporabnik\",\r\n    \"stevilkaKartice\": \"4111111111111111\",\r\n    \"datumVeljavnosti\": \"12/2099\",\r\n    \"cvv\": \"123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/placilo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "placilo"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [

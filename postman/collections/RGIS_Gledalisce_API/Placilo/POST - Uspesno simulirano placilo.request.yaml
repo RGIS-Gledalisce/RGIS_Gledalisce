@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{base_url}}/api/placilo"
+method: POST
+body:
+  type: json
+  content: "{\r\n    \"imetnikKartice\": \"Testni uporabnik\",\r\n    \"stevilkaKartice\": \"4111111111111111\",\r\n    \"datumVeljavnosti\": \"12/2099\",\r\n    \"cvv\": \"123\"\r\n}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Simulirano placilo je uspesno", function () {
+          pm.response.to.have.status(200);
+
+          var nakup = pm.response.json();
+
+          pm.expect(nakup.placiloUspesno).to.eql(true);
+          pm.expect(nakup.simulirano).to.eql(true);
+          pm.expect(nakup.nakupId).to.be.above(0);
+          pm.expect(nakup.steviloKart).to.eql(2);
+          pm.expect(nakup.skupaj).to.eql(30.80);
+
+          pm.expect(nakup).to.not.have.property("stevilkaKartice");
+          pm.expect(nakup).to.not.have.property("cvv");
+          pm.expect(nakup).to.not.have.property("datumVeljavnosti");
+          pm.expect(nakup).to.not.have.property("imetnikKartice");
+
+          pm.collectionVariables.set("nakup_27_id", nakup.nakupId);
+      });
+    language: text/javascript
+order: 14000

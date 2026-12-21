@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/api/termin/{{termin_27_id}}/dvorana"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Kupljena sedeza sta zasedena", function () {
+          pm.response.to.have.status(200);
+
+          var dvorana = pm.response.json();
+
+          var prvi = dvorana.vrste.find(v => v.vrsta === 1).sedezi.find(s => s.stevilka === 1);
+          var drugi = dvorana.vrste.find(v => v.vrsta === 3).sedezi.find(s => s.stevilka === 1);
+
+          pm.expect(prvi.zaseden).to.eql(true);
+          pm.expect(drugi.zaseden).to.eql(true);
+          pm.expect(prvi.rezerviran).to.eql(false);
+          pm.expect(drugi.rezerviran).to.eql(false);
+      });
+    language: text/javascript
+order: 16000
