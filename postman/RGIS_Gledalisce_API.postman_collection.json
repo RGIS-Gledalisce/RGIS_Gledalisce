@@ -5625,6 +5625,367 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Termini predstav",
+      "item": [
+        {
+          "name": "POST - Prijava administratorja za termine predstave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Administrator je prijavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().vloga).to.eql(\"Administrator\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"admin@example.com\",\r\n    \"geslo\": \"{{admin_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Dodajanje testne predstave za termine",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testna predstava je ustvarjena\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var predstava = pm.response.json();",
+                  "",
+                  "    pm.expect(predstava.id).to.be.above(0);",
+                  "",
+                  "    pm.collectionVariables.set(\"predstava_8_id\", predstava.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"ime\": \"Hamlet - termini\",\r\n    \"opis\": \"Testna predstava\",\r\n    \"zanr\": \"Drama\",\r\n    \"reziser\": \"Test\",\r\n    \"dolzina\": 120,\r\n    \"cena\": 20,\r\n    \"zacetek\": \"{{$isoTimestamp}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/predstava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "predstava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Dodajanje testnega termina za termine",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest(pm.variables.get(\"base_url\") + \"/api/termin\", function (err, res) {",
+                  "    if (err || res.code !== 200) {",
+                  "        throw new Error(\"Sporeda ni mogoce pridobiti.\");",
+                  "    }",
+                  "",
+                  "    var termini = res.json();",
+                  "    var datum = new Date();",
+                  "",
+                  "    datum.setUTCDate(datum.getUTCDate() + 15);",
+                  "    datum.setUTCHours(19, 0, 0, 0);",
+                  "",
+                  "    while (termini.some(t =>",
+                  "        t.zacetek.slice(0, 10) === datum.toISOString().slice(0, 10)",
+                  "    )) {",
+                  "        datum.setUTCDate(datum.getUTCDate() + 1);",
+                  "    }",
+                  "",
+                  "    pm.collectionVariables.set(\"termin_8_datum\", datum.toISOString().slice(0, 19));",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testni termin je ustvarjen s kapaciteto dvorane\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var termin = pm.response.json();",
+                  "",
+                  "    pm.expect(termin.id).to.be.above(0);",
+                  "    pm.expect(termin.kapaciteta).to.eql(66);",
+                  "",
+                  "    pm.collectionVariables.set(\"termin_8_id\", termin.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"predstavaId\": {{predstava_8_id}},\r\n    \"zacetek\": \"{{termin_8_datum}}\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/termin",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Odjava administratorja za termine",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Administrator je odjavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava/odjava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava",
+                "odjava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Termini predstave s prostimi mesti",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Prikazani so prihodnji termini predstave\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var termini = pm.response.json();",
+                  "    var zdaj = new Date();",
+                  "",
+                  "    pm.expect(termini).to.be.an(\"array\").that.is.not.empty;",
+                  "",
+                  "    termini.forEach(function (t) {",
+                  "        pm.expect(t.predstavaId).to.eql(pm.collectionVariables.get(\"predstava_8_id\"));",
+                  "        pm.expect(new Date(t.zacetek).getTime()).to.be.above(zdaj.getTime() - 86400000);",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"Pri terminu je prikazano stevilo prostih mest\", function () {",
+                  "    var termin = pm.response.json().find(t =>",
+                  "        t.id === pm.collectionVariables.get(\"termin_8_id\"));",
+                  "",
+                  "    pm.expect(termin).to.not.be.undefined;",
+                  "    pm.expect(termin.prostaMesta).to.eql(66);",
+                  "    pm.expect(termin.razprodan).to.eql(false);",
+                  "    pm.expect(termin.dvorana).to.eql(\"Velika dvorana\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin/predstava/{{predstava_8_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "predstava",
+                "{{predstava_8_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Termini neobstojece predstave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Neobstojeca predstava vrne 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin/predstava/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "predstava",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Izbira termina predstave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Izbrani termin omogoca nadaljevanje na izbiro sedezev\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var termin = pm.response.json();",
+                  "",
+                  "    pm.expect(termin.id).to.eql(pm.collectionVariables.get(\"termin_8_id\"));",
+                  "    pm.expect(termin.prostaMesta).to.eql(66);",
+                  "    pm.expect(termin.sporocilo).to.include(\"izbiro sedezev\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin/{{termin_8_id}}/izbira",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "{{termin_8_id}}",
+                "izbira"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Prikaz dvorane izbranega termina",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Po izbiri termina je prikazana dvorana s sedezi\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var dvorana = pm.response.json();",
+                  "",
+                  "    pm.expect(dvorana.terminId).to.eql(pm.collectionVariables.get(\"termin_8_id\"));",
+                  "    pm.expect(dvorana.vrste).to.have.lengthOf(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/termin/{{termin_8_id}}/dvorana",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "{{termin_8_id}}",
+                "dvorana"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
