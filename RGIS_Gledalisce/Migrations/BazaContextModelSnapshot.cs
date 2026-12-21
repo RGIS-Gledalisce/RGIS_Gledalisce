@@ -34,6 +34,10 @@ namespace RGIS_Gledalisce.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Koda")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("NakupId")
                         .HasColumnType("INTEGER");
 
@@ -54,6 +58,9 @@ namespace RGIS_Gledalisce.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Koda")
+                        .IsUnique();
 
                     b.HasIndex("NakupId");
 
