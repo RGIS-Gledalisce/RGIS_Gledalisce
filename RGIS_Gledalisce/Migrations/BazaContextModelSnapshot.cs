@@ -41,11 +41,17 @@ namespace RGIS_Gledalisce.Migrations
                     b.Property<int>("NakupId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("Preklicana")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Sedez")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("TerminId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UporabljenaOb")
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Vrsta")
                         .HasColumnType("INTEGER");
