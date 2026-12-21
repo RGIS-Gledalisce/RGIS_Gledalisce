@@ -85,6 +85,11 @@ namespace RGIS_Gledalisce.Data
                 .WithOne()
                 .HasForeignKey(k => k.NakupId);
 
+            // Vsaka karta ima svojo unikatno kodo (QR koda e-karte)
+            modelBuilder.Entity<KupljenaKarta>()
+                .HasIndex(k => k.Koda)
+                .IsUnique();
+
             modelBuilder.Entity<KupljenaKarta>()
                 .HasOne<Termin>()
                 .WithMany()

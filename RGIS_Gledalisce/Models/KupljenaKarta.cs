@@ -24,5 +24,14 @@ namespace RGIS_Gledalisce.Models
         public string VrstaKarte { get; set; } = "redna";
 
         public decimal Cena { get; set; }
+
+        // 29 E-karta: unikatna koda, zapisana v QR kodi karte
+        public string Koda { get; set; } = NovaKoda();
+
+        public static string NovaKoda()
+        {
+            return Convert.ToHexString(
+                System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
+        }
     }
 }

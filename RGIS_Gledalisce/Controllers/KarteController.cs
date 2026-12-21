@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using RGIS_Gledalisce.Data;
 using RGIS_Gledalisce.Models;
+using RGIS_Gledalisce.Utils;
 
 namespace RGIS_Gledalisce.Controllers
 {
@@ -55,32 +56,87 @@ namespace RGIS_Gledalisce.Controllers
         [HttpGet("{id:int}")]
         public async Task<IActionResult> VrniKarto(int id)
         {
+            var (napaka, karta, nakup) = await LastnaKarta(k => k.Id == id);
+
+            if (napaka != null)
+            {
+                return napaka;
+            }
+
+            return Ok(Prikaz(karta!, nakup!.DatumNakupa));
+        }
+
+        // 29 E-karta: prenos karte v obliki PDF z QR kodo
+        [HttpGet("{id:int}/pdf")]
+        public async Task<IActionResult> PrenesiPdf(int id)
+        {
+            var (napaka, karta, nakup) = await LastnaKarta(k => k.Id == id);
+
+            if (napaka != null)
+            {
+                return napaka;
+            }
+
+            return File(EKarta.Pdf(karta!, nakup!), "application/pdf",
+                $"e-karta-{karta!.Id}.pdf");
+        }
+
+        // 29 E-karta: samo QR koda karte kot slika PNG
+        [HttpGet("{id:int}/qr")]
+        public async Task<IActionResult> PrenesiQr(int id)
+        {
+            var (napaka, karta, _) = await LastnaKarta(k => k.Id == id);
+
+            if (napaka != null)
+            {
+                return napaka;
+            }
+
+            return File(EKarta.QrPng(karta!.Koda), "image/png");
+        }
+
+        // 29 E-karta: koda, prebrana iz QR kode, vrne pripadajoco karto
+        [HttpGet("koda/{koda}")]
+        public async Task<IActionResult> KartaPoKodi(string koda)
+        {
+            string iskana = koda.Trim().ToUpperInvariant();
+
+            var (napaka, karta, nakup) = await LastnaKarta(k => k.Koda == iskana);
+
+            if (napaka != null)
+            {
+                return napaka;
+            }
+
+            return Ok(Prikaz(karta!, nakup!.DatumNakupa));
+        }
+
+        // Poisce karto in preveri, da pripada prijavljenemu uporabniku.
+        private async Task<(IActionResult? Napaka, KupljenaKarta? Karta, Nakup? Nakup)>
+            LastnaKarta(System.Linq.Expressions.Expression<Func<KupljenaKarta, bool>> pogoj)
+        {
             int? uporabnikId = TrenutniUporabnikId();
 
             if (uporabnikId == null)
             {
-                return Unauthorized();
+                return (Unauthorized(), null, null);
             }
 
-            var podatki = await (
-                from karta in baza.KupljeneKarte
-                join nakup in baza.Nakupi
-                    on karta.NakupId equals nakup.Id
-                where karta.Id == id
-                select new { Karta = karta, nakup.UporabnikId, nakup.DatumNakupa })
-                .FirstOrDefaultAsync();
+            var karta = await baza.KupljeneKarte.FirstOrDefaultAsync(pogoj);
 
-            if (podatki == null)
+            if (karta == null)
             {
-                return NotFound("Karta ne obstaja.");
+                return (NotFound("Karta ne obstaja."), null, null);
             }
 
-            if (podatki.UporabnikId != uporabnikId)
+            var nakup = await baza.Nakupi.FindAsync(karta.NakupId);
+
+            if (nakup == null || nakup.UporabnikId != uporabnikId)
             {
-                return Forbid();
+                return (Forbid(), null, null);
             }
 
-            return Ok(Prikaz(podatki.Karta, podatki.DatumNakupa));
+            return (null, karta, nakup);
         }
 
         private static object Prikaz(KupljenaKarta karta, DateTime datumNakupa)
@@ -90,6 +146,7 @@ namespace RGIS_Gledalisce.Controllers
                 karta.Id,
                 karta.NakupId,
                 karta.TerminId,
+                karta.Koda,
                 Predstava = karta.ImePredstave,
                 Datum = karta.Zacetek.ToString("yyyy-MM-dd"),
                 Ura = karta.Zacetek.ToString("HH:mm"),
