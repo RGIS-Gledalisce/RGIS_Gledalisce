@@ -8238,6 +8238,921 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Preverjanje karte",
+      "item": [
+        {
+          "name": "POST - Prijava administratorja za preverjanje",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Administrator je prijavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().vloga).to.eql(\"Administrator\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"admin@example.com\",\r\n    \"geslo\": \"{{admin_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Dodajanje testne predstave za preverjanje",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testna predstava je ustvarjena\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.collectionVariables.set(\"predstava_40_id\", pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"ime\": \"Hamlet - preverjanje\",\r\n    \"opis\": \"Testna predstava\",\r\n    \"zanr\": \"Drama\",\r\n    \"reziser\": \"Test\",\r\n    \"dolzina\": 120,\r\n    \"cena\": 20,\r\n    \"zacetek\": \"{{$isoTimestamp}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/predstava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "predstava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Dodajanje testnega termina za preverjanje",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest(pm.variables.get(\"base_url\") + \"/api/termin\", function (err, res) {",
+                  "    if (err || res.code !== 200) {",
+                  "        throw new Error(\"Sporeda ni mogoce pridobiti.\");",
+                  "    }",
+                  "",
+                  "    var termini = res.json();",
+                  "    var datum = new Date();",
+                  "",
+                  "    datum.setUTCDate(datum.getUTCDate() + 15);",
+                  "    datum.setUTCHours(19, 0, 0, 0);",
+                  "",
+                  "    while (termini.some(t =>",
+                  "        t.zacetek.slice(0, 10) === datum.toISOString().slice(0, 10)",
+                  "    )) {",
+                  "        datum.setUTCDate(datum.getUTCDate() + 1);",
+                  "    }",
+                  "",
+                  "    pm.collectionVariables.set(\"termin_40_datum\", datum.toISOString().slice(0, 19));",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testni termin je ustvarjen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.collectionVariables.set(\"termin_40_id\", pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"predstavaId\": {{predstava_40_id}},\r\n    \"zacetek\": \"{{termin_40_datum}}\",\r\n    \"dvorana\": \"Velika dvorana\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/termin",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Odjava administratorja pred nakupom",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Administrator je odjavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava/odjava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava",
+                "odjava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Registracija kupca za preverjanje",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(",
+                  "    \"preverjanje_email\",",
+                  "    \"preverjanje-\" + pm.variables.replaceIn(\"{{$guid}}\") + \"@example.com\"",
+                  ");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testni kupec je registriran\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"ime\": \"Test\",\r\n    \"priimek\": \"Kupec\",\r\n    \"email\": \"{{preverjanje_email}}\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/registracija",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "registracija"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Prijava kupca za preverjanje",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testni kupec je prijavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"{{preverjanje_email}}\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Rezervacija sedezev za preverjanje",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sedeza sta rezervirana\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"sedezi\": [\r\n        {\r\n            \"vrsta\": 4,\r\n            \"sedez\": 1\r\n        },\r\n        {\r\n            \"vrsta\": 4,\r\n            \"sedez\": 2\r\n        }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/termin/{{termin_40_id}}/rezervacija",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "termin",
+                "{{termin_40_id}}",
+                "rezervacija"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Placilo za preverjanje",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Nakup je zakljucen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().steviloKart).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"imetnikKartice\": \"Testni uporabnik\",\r\n    \"stevilkaKartice\": \"4111111111111111\",\r\n    \"datumVeljavnosti\": \"12/2099\",\r\n    \"cvv\": \"123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/placilo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "placilo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Kode kupljenih kart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Kupljeni karti se nista uporabljeni\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var karte = pm.response.json();",
+                  "",
+                  "    pm.expect(karte).to.have.lengthOf(2);",
+                  "    pm.expect(karte[0].uporabljena).to.eql(false);",
+                  "",
+                  "    pm.collectionVariables.set(\"karta_40_id\", karte[0].id);",
+                  "    pm.collectionVariables.set(\"karta_40_koda\", karte[0].koda);",
+                  "    pm.collectionVariables.set(\"karta_40_druga_koda\", karte[1].koda);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/karte/moje",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "karte",
+                "moje"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Preverjanje karte kot uporabnik",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Uporabnik brez administratorskih pravic ne more preverjati kart\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"koda\": \"{{karta_40_koda}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/karte/preveri",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "karte",
+                "preveri"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Odjava kupca pred preverjanjem",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Kupec je odjavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava/odjava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava",
+                "odjava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Preverjanje karte brez prijave",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Preverjanje brez prijave je zavrnjeno\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"koda\": \"{{karta_40_koda}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/karte/preveri",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "karte",
+                "preveri"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Prijava administratorja za vstop",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Administrator je prijavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"admin@example.com\",\r\n    \"geslo\": \"{{admin_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Preverjanje neveljavne kode",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Neveljavna koda je zavrnjena\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(pm.response.json().veljavna).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"koda\": \"NEOBSTOJECAKODA123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/karte/preveri",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "karte",
+                "preveri"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Preverjanje brez kode",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Prazna koda je zavrnjena\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().veljavna).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"koda\": \"\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/karte/preveri",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "karte",
+                "preveri"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Preverjanje veljavne karte",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Veljavna karta je prepoznana\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    var odgovor = pm.response.json();",
+                  "",
+                  "    pm.expect(odgovor.veljavna).to.eql(true);",
+                  "    pm.expect(odgovor.uporabljenaOb).to.be.a(\"string\");",
+                  "    pm.expect(odgovor.karta.id).to.eql(pm.collectionVariables.get(\"karta_40_id\"));",
+                  "    pm.expect(odgovor.karta.predstava).to.eql(\"Hamlet - preverjanje\");",
+                  "    pm.expect(odgovor.karta.vrsta).to.eql(4);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"koda\": \"{{karta_40_koda}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/karte/preveri",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "karte",
+                "preveri"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Ponovna uporaba iste karte",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ze uporabljena karta je zavrnjena\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "",
+                  "    var odgovor = pm.response.json();",
+                  "",
+                  "    pm.expect(odgovor.veljavna).to.eql(false);",
+                  "    pm.expect(odgovor.sporocilo).to.include(\"uporabljena\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"koda\": \"{{karta_40_koda}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/karte/preveri",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "karte",
+                "preveri"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Preverjanje druge karte istega nakupa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Druga karta je se vedno veljavna\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().veljavna).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"koda\": \"{{karta_40_druga_koda}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/karte/preveri",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "karte",
+                "preveri"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Odjava administratorja po preverjanju",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Administrator je odjavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava/odjava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava",
+                "odjava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Ponovna prijava kupca",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Kupec je prijavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"{{preverjanje_email}}\",\r\n    \"geslo\": \"{{user_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/prijava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Karta je oznacena kot uporabljena",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Karta je po vstopu oznacena kot uporabljena\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().uporabljena).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/karte/{{karta_40_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "karte",
+                "{{karta_40_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Odjava kupca po preverjanju",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Kupec je odjavljen\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/prijava/odjava",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "prijava",
+                "odjava"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [

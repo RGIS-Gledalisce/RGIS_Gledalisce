@@ -5,6 +5,7 @@ using System.Security.Claims;
 using RGIS_Gledalisce.Data;
 using RGIS_Gledalisce.Models;
 using RGIS_Gledalisce.Utils;
+using RGIS_Gledalisce.Zahteve;
 
 namespace RGIS_Gledalisce.Controllers
 {
@@ -111,6 +112,89 @@ namespace RGIS_Gledalisce.Controllers
             return Ok(Prikaz(karta!, nakup!.DatumNakupa));
         }
 
+        // 40 Preverjanje karte: administrator ob vstopu vnese ali skenira kodo.
+        // Veljavna karta se oznaci kot uporabljena in je ni mogoce uporabiti znova.
+        [Authorize(Roles = "Administrator")]
+        [HttpPost("preveri")]
+        public async Task<IActionResult> PreveriKarto(PreverjanjeKarteZahteva? vnos)
+        {
+            if (string.IsNullOrWhiteSpace(vnos?.Koda))
+            {
+                return BadRequest(new { Veljavna = false, Sporocilo = "Vnesi kodo karte." });
+            }
+
+            string koda = vnos.Koda.Trim().ToUpperInvariant();
+
+            var karta = await baza.KupljeneKarte.FirstOrDefaultAsync(k => k.Koda == koda);
+
+            if (karta == null)
+            {
+                return NotFound(new { Veljavna = false, Sporocilo = "Neveljavna koda karte." });
+            }
+
+            if (karta.Preklicana || karta.TerminId == null)
+            {
+                return Conflict(new
+                {
+                    Veljavna = false,
+                    Sporocilo = "Karta je preklicana.",
+                    Karta = PodatkiZaVstop(karta)
+                });
+            }
+
+            if (karta.UporabljenaOb != null)
+            {
+                return Conflict(new
+                {
+                    Veljavna = false,
+                    Sporocilo = "Karta je ze bila uporabljena.",
+                    karta.UporabljenaOb,
+                    Karta = PodatkiZaVstop(karta)
+                });
+            }
+
+            DateTime zdaj = DateTime.Now;
+
+            // Atomarno: karto oznaci samo, ce je vmes ni ze kdo drug uporabil.
+            int posodobljeno = await baza.KupljeneKarte
+                .Where(k => k.Id == karta.Id && k.UporabljenaOb == null && !k.Preklicana)
+                .ExecuteUpdateAsync(s => s.SetProperty(k => k.UporabljenaOb, zdaj));
+
+            if (posodobljeno == 0)
+            {
+                return Conflict(new
+                {
+                    Veljavna = false,
+                    Sporocilo = "Karta je ze bila uporabljena.",
+                    Karta = PodatkiZaVstop(karta)
+                });
+            }
+
+            karta.UporabljenaOb = zdaj;
+
+            return Ok(new
+            {
+                Veljavna = true,
+                Sporocilo = "Karta je veljavna. Vstop dovoljen.",
+                karta.UporabljenaOb,
+                Karta = PodatkiZaVstop(karta)
+            });
+        }
+
+        private static object PodatkiZaVstop(KupljenaKarta karta)
+        {
+            return new
+            {
+                karta.Id,
+                Predstava = karta.ImePredstave,
+                karta.Zacetek,
+                karta.Dvorana,
+                karta.Vrsta,
+                karta.Sedez,
+                karta.VrstaKarte
+            };
+        }
+
         // Poisce karto in preveri, da pripada prijavljenemu uporabniku.
         private async Task<(IActionResult? Napaka, KupljenaKarta? Karta, Nakup? Nakup)>
             LastnaKarta(System.Linq.Expressions.Expression<Func<KupljenaKarta, bool>> pogoj)
@@ -147,6 +231,9 @@ namespace RGIS_Gledalisce.Controllers
                 karta.NakupId,
                 karta.TerminId,
                 karta.Koda,
+                Uporabljena = karta.UporabljenaOb != null,
+                karta.UporabljenaOb,
+                karta.Preklicana,
                 Predstava = karta.ImePredstave,
                 Datum = karta.Zacetek.ToString("yyyy-MM-dd"),
                 Ura = karta.Zacetek.ToString("HH:mm"),

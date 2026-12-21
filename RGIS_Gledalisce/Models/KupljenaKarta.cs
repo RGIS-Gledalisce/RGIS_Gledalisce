@@ -28,6 +28,12 @@ namespace RGIS_Gledalisce.Models
         // 29 E-karta: unikatna koda, zapisana v QR kodi karte
         public string Koda { get; set; } = NovaKoda();
 
+        // 40 Preverjanje karte: cas vstopa (null = karta se ni bila uporabljena)
+        public DateTime? UporabljenaOb { get; set; }
+
+        // Preklicana karta ni vec veljavna za vstop
+        public bool Preklicana { get; set; } = false;
+
         public static string NovaKoda()
         {
             return Convert.ToHexString(
