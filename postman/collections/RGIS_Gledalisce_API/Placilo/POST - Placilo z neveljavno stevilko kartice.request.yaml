@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{base_url}}/api/placilo"
+method: POST
+body:
+  type: json
+  content: "{\r\n    \"imetnikKartice\": \"Testni uporabnik\",\r\n    \"stevilkaKartice\": \"4111111111111112\",\r\n    \"datumVeljavnosti\": \"12/2099\",\r\n    \"cvv\": \"123\"\r\n}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Neveljavna stevilka kartice je zavrnjena", function () {
+          pm.response.to.have.status(400);
+          pm.expect(pm.response.text()).to.include(
+              "Neveljavna stevilka kartice."
+          );
+      });
+    language: text/javascript
+order: 9000
