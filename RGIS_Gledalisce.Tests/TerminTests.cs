@@ -190,6 +190,11 @@ public class TerminTests
                 Assert.AreEqual(zacetek.GetValueOrDefault(), termin.Zacetek);
                 Assert.AreEqual(dvorana, termin.Dvorana);
 
+                // Kapaciteta je stevilo sedezev v dvorani (velika 66, mala 36).
+                Assert.AreEqual(
+                    dvorana == "Mala dvorana" ? 36 : 66,
+                    termin.Kapaciteta);
+
                 Assert.AreEqual(
                     obstojeciTermin ? 2 : 1,
                     await baza.Termini.CountAsync());
