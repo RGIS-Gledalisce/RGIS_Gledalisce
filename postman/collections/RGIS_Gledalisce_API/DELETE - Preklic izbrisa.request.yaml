@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava/profil?potrditev=false"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Preklic izbrisa (200)", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.json().sporocilo).to.include("preklican");
+      });
+    language: text/javascript
+order: 13500

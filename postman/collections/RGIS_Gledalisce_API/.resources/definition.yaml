@@ -1,0 +1,7 @@
+$kind: collection
+description: ""
+variables:
+  base_url: ""
+  predstava_id: ""
+  user_password: ""
+  admin_password: ""

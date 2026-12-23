@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava"
+method: POST
+body:
+  type: json
+  content: '{"email":"{{izbris_email}}","geslo":"{{izbris_geslo}}"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Prijava za izbris (200)", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.json().email).to.eql(pm.variables.get("izbris_email"));
+      });
+    language: text/javascript
+order: 13300

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="Code Coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <CodeCoverage>
+            <Sources>
+              <Exclude>
+                <Source>.*[/\\]Migrations[/\\].*</Source>
+                <Source>.*[/\\]Microsoft\.AspNetCore\.OpenApi\.Generated[/\\].*</Source>
+                <Source>.*[/\\]obj[/\\].*</Source>
+              </Exclude>
+            </Sources>
+          </CodeCoverage>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

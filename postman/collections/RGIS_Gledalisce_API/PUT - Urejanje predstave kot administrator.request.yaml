@@ -1,0 +1,34 @@
+$kind: http-request
+url: "{{base_url}}/api/predstava/{{predstava_id}}"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \    \"ime\": \"Hamlet\",\r
+
+    \    \"opis\": \"Urejena testna predstava\",\r
+
+    \    \"zanr\": \"Drama\",\r
+
+    \    \"reziser\": \"Test\",\r
+
+    \    \"dolzina\": 150,\r
+
+    \    \"zacetek\": \"2026-12-15T19:00:00\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Administrator lahko uredi predstavo", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Predstava je pravilno urejena", function () {
+          const predstava = pm.response.json();
+          pm.expect(predstava.opis).to.eql("Urejena testna predstava");
+          pm.expect(predstava.dolzina).to.eql(150);
+      });
+    language: text/javascript
+order: 27000

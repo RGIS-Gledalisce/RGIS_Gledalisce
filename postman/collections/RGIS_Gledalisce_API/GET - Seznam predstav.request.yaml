@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{base_url}}/api/predstava"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status je 200 OK", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Odgovor vsebuje seznam predstav", function () {
+          pm.expect(pm.response.json()).to.be.an("array");
+      });
+    language: text/javascript
+order: 2000

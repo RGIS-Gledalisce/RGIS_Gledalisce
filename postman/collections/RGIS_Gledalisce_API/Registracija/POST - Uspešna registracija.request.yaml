@@ -1,0 +1,46 @@
+$kind: http-request
+url: "{{base_url}}/api/registracija"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"ime\": \"Test\",\r
+
+    \    \"priimek\": \"Registracija\",\r
+
+    \    \"email\": \"{{registracija_email}}\",\r
+
+    \    \"geslo\": \"PostmanRegistracija123!\"\r
+
+    }"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const id = pm.variables.replaceIn("{{$guid}}");
+      pm.variables.set("registracija_email", "registracija-" + id + "@example.com");
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Registracija vrne 201", function () {
+          pm.response.to.have.status(201);
+      });
+
+      pm.test("Odgovor vsebuje podatke novega uporabnika", function () {
+          const uporabnik = pm.response.json();
+          pm.expect(uporabnik.id).to.be.a("number").and.to.be.above(0);
+          pm.expect(uporabnik.ime).to.eql("Test");
+          pm.expect(uporabnik.priimek).to.eql("Registracija");
+          pm.expect(uporabnik.email).to.eql(pm.variables.get("registracija_email"));
+          pm.expect(uporabnik.sporocilo).to.eql("Registracija uspesna.");
+      });
+
+      pm.test("Odgovor ne vsebuje gesla ali hasha gesla", function () {
+          const uporabnik = pm.response.json();
+          pm.expect(uporabnik).to.not.have.property("geslo");
+          pm.expect(uporabnik).to.not.have.property("gesloHash");
+          const zahteva = JSON.parse(pm.request.body.raw);
+          pm.expect(pm.response.text()).to.not.include(zahteva.geslo);
+      });
+    language: text/javascript
+order: 1000

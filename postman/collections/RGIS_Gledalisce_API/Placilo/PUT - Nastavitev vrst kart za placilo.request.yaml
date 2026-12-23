@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/api/kosarica/{{termin_27_id}}"
+method: PUT
+body:
+  type: json
+  content: "{\r\n    \"sedezi\": [\r\n        {\r\n            \"vrsta\": 1,\r\n            \"sedez\": 1,\r\n            \"vrstaKarte\": \"študentska\"\r\n        },\r\n        {\r\n            \"vrsta\": 3,\r\n            \"sedez\": 1,\r\n            \"vrstaKarte\": \"otroška\"\r\n        }\r\n    ]\r\n}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Skupni znesek pred placilom je pravilen", function () {
+          pm.response.to.have.status(200);
+
+          var kosarica = pm.response.json();
+
+          pm.expect(kosarica.steviloKart).to.eql(2);
+          pm.expect(kosarica.skupaj).to.eql(30.80);
+          pm.expect(kosarica.placiloMogoce).to.eql(true);
+      });
+    language: text/javascript
+order: 8000

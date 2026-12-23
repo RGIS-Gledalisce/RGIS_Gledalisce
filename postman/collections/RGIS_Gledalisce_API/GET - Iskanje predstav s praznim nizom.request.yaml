@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{base_url}}/api/predstava/iskanje?naslov="
+method: GET
+queryParams:
+  naslov: ""
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Iskanje s praznim nizom je uspesno", function () {
+          pm.response.to.have.status(200);
+      });
+
+      var predstave = pm.response.json();
+
+      pm.test("Vrnjena je ustvarjena predstava", function () {
+          pm.expect(predstave).to.be.an("array");
+
+          pm.expect(predstave.some(p =>
+              p.id === Number(pm.collectionVariables.get("predstava_id"))
+          )).to.be.true;
+      });
+
+      pm.sendRequest(pm.variables.get("base_url") + "/api/predstava", function (err, res) {
+          pm.test("Vrne se celoten seznam predstav", function () {
+              pm.expect(err).to.not.exist;
+              pm.expect(res.code).to.eql(200);
+              pm.expect(predstave).to.deep.equal(res.json());
+          });
+      });
+    language: text/javascript
+order: 20000

@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava/profil"
+method: PUT
+body:
+  type: json
+  content: '{"ime":"Eva","priimek":"Kralj","email":"eva14@example.com"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Urejanje profila (200)", function () {
+          pm.response.to.have.status(200);
+      });
+      const prvotni = JSON.parse(pm.collectionVariables.get("prijavljeni_profil"));
+      pm.collectionVariables.set("prvotno_ime", prvotni.ime);
+      pm.collectionVariables.set("prvotni_priimek", prvotni.priimek);
+    language: text/javascript
+order: 11550

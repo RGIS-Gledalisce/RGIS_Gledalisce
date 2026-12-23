@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava/profil"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Odjavljen uporabnik nima dostopa do profila", function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 13000

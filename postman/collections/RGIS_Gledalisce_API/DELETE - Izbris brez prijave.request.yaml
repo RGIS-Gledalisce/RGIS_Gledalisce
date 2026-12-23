@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava/profil?potrditev=true"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Izbris brez prijave (401)", function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript
+settings:
+  disableCookies: true
+order: 13100

@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{base_url}}/api/predstava/iskanje?naslov=hAmLeT"
+method: GET
+queryParams:
+  naslov: hAmLeT
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Iskanje ne razlikuje velikih in malih crk", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Predstava Hamlet je najdena", function () {
+          var predstave = pm.response.json();
+
+          pm.expect(predstave.some(p =>
+              p.ime === "Hamlet" &&
+              p.id === Number(pm.collectionVariables.get("predstava_id"))
+          )).to.be.true;
+      });
+    language: text/javascript
+order: 18000

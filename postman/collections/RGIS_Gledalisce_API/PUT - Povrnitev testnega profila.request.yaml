@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava/profil"
+method: PUT
+body:
+  type: json
+  content: '{"ime":"{{prvotno_ime}}","priimek":"{{prvotni_priimek}}","email":"test@example.com"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Povrnitev testnega profila (200)", function () {
+          pm.response.to.have.status(200);
+      });
+      pm.collectionVariables.unset("prvotno_ime");
+      pm.collectionVariables.unset("prvotni_priimek");
+    language: text/javascript
+order: 11750

@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{base_url}}/api/predstava/{{predstava_id}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Administrator lahko izbrise predstavo", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Predstava je uspesno odstranjena", function () {
+          pm.expect(pm.response.text()).to.include("Predstava uspešno odstranjena.");
+      });
+    language: text/javascript
+order: 28000

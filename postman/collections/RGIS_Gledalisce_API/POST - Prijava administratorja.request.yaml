@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"admin@example.com\",\r
+
+    \    \"geslo\": \"{{admin_password}}\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Prijava administratorja je uspesna", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Uporabnik ima administratorsko vlogo", function () {
+          pm.expect(pm.response.json().vloga).to.eql("Administrator");
+      });
+    language: text/javascript
+order: 14000

@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"neregistriran@example.com\",\r
+
+    \    \"geslo\": \"{{user_password}}\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Prijava z neregistriranim e-postnim naslovom je zavrnjena", function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 6000

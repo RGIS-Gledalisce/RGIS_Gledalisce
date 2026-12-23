@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/kosarica/{{karta_25_druga_id}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Uporabnik ne more odstraniti tuje karte", function () {
+          pm.response.to.have.status(404);
+      });
+    language: text/javascript
+order: 12000

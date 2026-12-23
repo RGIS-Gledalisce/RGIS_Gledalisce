@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/api/kosarica"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Po uspesnem placilu je kosarica prazna", function () {
+          pm.response.to.have.status(200);
+
+          var kosarica = pm.response.json();
+
+          pm.expect(kosarica.steviloKart).to.eql(0);
+          pm.expect(kosarica.karte).to.have.lengthOf(0);
+          pm.expect(kosarica.skupaj).to.eql(0);
+          pm.expect(kosarica.placiloMogoce).to.eql(false);
+      });
+    language: text/javascript
+order: 15000

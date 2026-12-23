@@ -1,0 +1,35 @@
+$kind: http-request
+url: "{{base_url}}/api/predstava"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"ime\": \"Hamlet\",\r
+
+    \    \"opis\": \"Testna predstava\",\r
+
+    \    \"zanr\": \"Drama\",\r
+
+    \    \"reziser\": \"Test\",\r
+
+    \    \"dolzina\": 120,\r
+
+    \    \"zacetek\": \"2026-12-15T19:00:00\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Administrator lahko doda predstavo", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Predstava je pravilno ustvarjena", function () {
+          const predstava = pm.response.json();
+          pm.expect(predstava.id).to.be.a("number");
+          pm.expect(predstava.ime).to.eql("Hamlet");
+          pm.collectionVariables.set("predstava_id", predstava.id);
+      });
+    language: text/javascript
+order: 15000

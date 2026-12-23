@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"test@example.com\",\r
+
+    \    \"geslo\": \"{{user_password}}\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Prijava je uspesna", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Uporabnik ima pravilno vlogo", function () {
+          pm.expect(pm.response.json().vloga).to.eql("Uporabnik");
+      });
+
+      pm.collectionVariables.unset("prijavljeni_profil");
+      if (pm.response.code === 200) {
+          pm.collectionVariables.set("prijavljeni_profil", JSON.stringify(pm.response.json()));
+      }
+    language: text/javascript
+order: 8000

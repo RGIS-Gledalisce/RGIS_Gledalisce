@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{base_url}}/api/termin"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Spored je dostopen", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Spremenjeni termin je prikazan v sporedu", function () {
+          var termini = pm.response.json();
+
+          var termin = termini.find(t =>
+              t.id === Number(pm.collectionVariables.get("termin_35_id"))
+          );
+
+          pm.expect(termin).to.not.be.undefined;
+
+          pm.expect(termin.zacetek).to.eql(
+              pm.collectionVariables.get("termin_35_novi_datum")
+          );
+
+          pm.expect(termin.odpovedan).to.eql(false);
+      });
+    language: text/javascript
+order: 10000

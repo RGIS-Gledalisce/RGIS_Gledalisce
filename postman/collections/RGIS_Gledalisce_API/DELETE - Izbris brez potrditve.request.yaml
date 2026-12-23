@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava/profil"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Izbris brez potrditve (400)", function () {
+          pm.response.to.have.status(400);
+          pm.expect(pm.response.json().sporocilo).to.include("Potrdite");
+      });
+    language: text/javascript
+order: 13400

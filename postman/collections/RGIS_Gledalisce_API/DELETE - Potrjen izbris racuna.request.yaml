@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava/profil?potrditev={{potrdi_izbris}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Potrjen izbris racuna (200)", function () {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.json().sporocilo).to.include("izbrisan");
+          pm.expect(pm.response.headers.get("Set-Cookie")).to.include("expires=");
+      });
+    language: text/javascript
+order: 13700

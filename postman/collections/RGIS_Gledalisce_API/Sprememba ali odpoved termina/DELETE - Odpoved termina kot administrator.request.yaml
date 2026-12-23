@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/api/termin/{{termin_35_id}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Administrator lahko odpove termin", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Termin je oznacen kot odpovedan", function () {
+          var termin = pm.response.json();
+
+          pm.expect(termin.id).to.eql(
+              Number(pm.collectionVariables.get("termin_35_id"))
+          );
+
+          pm.expect(termin.odpovedan).to.eql(true);
+      });
+    language: text/javascript
+order: 14000

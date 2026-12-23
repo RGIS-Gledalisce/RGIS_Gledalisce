@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/api/prijava"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"test@example.com\",\r
+
+    \    \"geslo\": \"{{user_password}}-napacno\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Prijava z napacnim geslom je zavrnjena", function () {
+          pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 5000

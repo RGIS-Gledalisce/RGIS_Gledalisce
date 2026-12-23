@@ -1,0 +1,25 @@
+$kind: http-request
+name: POST - Registracija z neveljavnim e-po?tnim naslovom
+url: "{{base_url}}/api/registracija"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"ime\": \"Test\",\r
+
+    \    \"priimek\": \"Registracija\",\r
+
+    \    \"email\": \"neveljaven-email\",\r
+
+    \    \"geslo\": \"PostmanRegistracija123!\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Registracija vrne 400", function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 3000
