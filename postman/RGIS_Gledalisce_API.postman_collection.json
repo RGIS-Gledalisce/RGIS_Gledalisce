@@ -1592,9 +1592,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/predstava/podrobnosti-predstave/1",
-              "host": ["{{base_url}}"],
-              "path": ["api", "predstava", "podrobnosti-predstave", "1"]
+              "raw": "{{base_url}}/api/predstava/podrobnosti-predstave/{{cena_predstava_id}}",
+              "host": [ "{{base_url}}" ],
+              "path": [ "api", "predstava", "podrobnosti-predstave", "{{cena_predstava_id}}" ]
             }
           },
           "response": []
